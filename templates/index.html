@@ -1,0 +1,1508 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interactive Map Itinerary | Ceylon Journey Weaver</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="/static/js/itinerary.js"></script>
+    <style>
+      * {
+        font-family: "Inter", sans-serif;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: "Playfair Display", serif;
+      }
+      .map-container {
+        height: 500px;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      }
+      .leaflet-popup-content {
+        max-width: 250px !important;
+      }
+      .city-marker {
+        background: #0f766e;
+        border-radius: 50%;
+        width: 12px;
+        height: 12px;
+        border: 2px solid white;
+        box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+      }
+      .place-marker {
+        background: #f59e0b;
+        border-radius: 50%;
+        width: 10px;
+        height: 10px;
+        border: 2px solid white;
+        box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+      }
+      .budget-item {
+        transition: all 0.3s ease;
+      }
+      .budget-item:hover {
+        background-color: #f8fafc;
+        transform: translateX(5px);
+      }
+      .emergency-note-item {
+        transition: all 0.2s ease;
+      }
+      .emergency-note-item:hover {
+        background-color: #fef2f2;
+      }
+      /* Custom scrollbar for cities list */
+      .scrollable-cities {
+        max-height: 300px;
+        overflow-y: auto;
+      }
+      .scrollable-cities::-webkit-scrollbar {
+        width: 4px;
+      }
+      .scrollable-cities::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+      }
+      .scrollable-cities::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 4px;
+      }
+      .scrollable-cities::-webkit-scrollbar-thumb:hover {
+        background: #a1a1a1;
+      }
+      /* Day cost badge */
+      .day-cost-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: bold;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        z-index: 10;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-800">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+      <div class="container mx-auto px-4">
+        <div class="flex justify-between items-center py-4">
+          <div class="flex items-center space-x-3">
+            <div
+              class="w-10 h-10 bg-gradient-to-br from-teal-600 to-emerald-500 rounded-lg flex items-center justify-center"
+            >
+              <i class="fas fa-map-marked-alt text-white"></i>
+            </div>
+            <div>
+              <h1 class="text-xl font-bold text-gray-800">
+                Ceylon Journey Weaver
+              </h1>
+              <p class="text-xs text-gray-600">Interactive Travel Itinerary</p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-4">
+            <a href="/" class="text-gray-600 hover:text-teal-600">
+              <i class="fas fa-home mr-1"></i> Home
+            </a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Header -->
+    <header
+      class="bg-gradient-to-r from-slate-900 to-slate-800 text-white relative overflow-hidden"
+    >
+      <div class="absolute inset-0 opacity-30">
+        <img
+          src="https://images.unsplash.com/photo-1566296314736-6eaac1ca0cb9?q=80&w=2128&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+          alt="Sri Lanka"
+          class="w-full h-full object-cover"
+        />
+      </div>
+      <div class="relative z-10 container mx-auto px-4 py-12">
+        <div
+          class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6"
+        >
+          <div>
+            <div class="flex items-center gap-3 mb-3">
+              <span
+                class="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-sm font-medium border border-white/30"
+              >
+                <i class="fas fa-calendar-alt mr-1"></i>
+                <span id="tripDuration">Loading...</span>
+              </span>
+              <span
+                class="px-3 py-1 bg-amber-500/20 backdrop-blur-md rounded-full text-sm font-medium text-amber-300 border border-amber-500/30"
+              >
+                <span id="tripBudget">Loading...</span>
+              </span>
+              <span
+                class="px-3 py-1 bg-blue-500/20 backdrop-blur-md rounded-full text-sm font-medium text-blue-300 border border-blue-500/30"
+              >
+                <i class="fas fa-city mr-1"></i>
+                <span id="tripCities">Loading...</span>
+              </span>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold mb-2" id="tripTitle">
+              Sri Lanka Discovery
+            </h1>
+            <p class="text-slate-300 text-lg" id="tripSubtitle">
+              Interactive city-based journey map with real-time navigation
+            </p>
+          </div>
+
+          <div class="flex gap-3">
+            <button
+              onclick="window.print()"
+              class="px-4 py-2 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-lg flex items-center gap-2 transition-all border border-white/20"
+            >
+              <i class="fas fa-print"></i>
+              <span class="hidden sm:inline">Print</span>
+            </button>
+            <button
+              onclick="shareItinerary()"
+              class="px-4 py-2 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-lg flex items-center gap-2 transition-all border border-white/20"
+            >
+              <i class="fas fa-share-alt"></i>
+              <span class="hidden sm:inline">Share</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Template Switcher -->
+    <div class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+      <div class="container mx-auto px-4">
+        <div class="flex items-center justify-between py-3">
+          <div class="flex items-center gap-2 text-sm text-slate-600">
+            <span>View as:</span>
+          </div>
+          <div class="flex gap-2">
+            <button
+              class="px-4 py-2 bg-teal-600 text-white rounded-lg text-sm font-medium flex items-center gap-2 shadow-md"
+            >
+              <i class="fas fa-map"></i>
+              <span class="hidden sm:inline">Map View</span>
+            </button>
+            <a
+              id="template2Link"
+              class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors"
+            >
+              <i class="fas fa-book-open"></i>
+              <span class="hidden sm:inline">Journal</span>
+            </a>
+            <a
+              id="template3Link"
+              class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors"
+            >
+              <i class="fas fa-suitcase"></i>
+              <span class="hidden sm:inline">Package</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+      <div class="max-w-6xl mx-auto">
+        <!-- Loading -->
+        <div id="loading" class="flex items-center justify-center py-20">
+          <div
+            class="animate-spin rounded-full h-12 w-12 border-4 border-teal-500 border-t-transparent"
+          ></div>
+          <div class="ml-4">
+            <p class="text-slate-600">Loading your personalized itinerary...</p>
+            <p class="text-sm text-slate-500">This may take a moment</p>
+          </div>
+        </div>
+
+        <div id="content" class="hidden space-y-8">
+          <!-- Cities Overview -->
+          <section class="bg-white rounded-3xl shadow-lg p-6">
+            <h2
+              class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-3"
+            >
+              <i class="fas fa-city text-teal-600"></i>
+              Cities You'll Explore
+            </h2>
+            <div
+              id="citiesOverview"
+              class="grid grid-cols-2 md:grid-cols-4 gap-4"
+            >
+              <!-- Cities will be loaded here -->
+            </div>
+          </section>
+
+          <!-- Map Section -->
+          <section class="bg-white rounded-3xl shadow-lg overflow-hidden">
+            <div
+              class="p-6 border-b border-slate-100 flex justify-between items-center"
+            >
+              <h2
+                class="text-2xl font-bold text-gray-800 flex items-center gap-3"
+              >
+                <i class="fas fa-map text-teal-600"></i>
+                Journey Map
+              </h2>
+              <div class="flex gap-2">
+                <button
+                  onclick="resetMap()"
+                  class="px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                >
+                  Reset View
+                </button>
+                <button
+                  onclick="toggleSatellite()"
+                  class="px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                >
+                  Satellite
+                </button>
+                <button
+                  onclick="showCitiesOnly()"
+                  class="px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                >
+                  Cities Only
+                </button>
+                <button
+                  onclick="showPlacesOnly()"
+                  class="px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                >
+                  Places Only
+                </button>
+              </div>
+            </div>
+            <div id="map" class="h-[500px] w-full"></div>
+            <div
+              class="p-4 bg-slate-50 border-t border-slate-100 text-sm text-slate-600 flex gap-4"
+            >
+              <div class="flex items-center gap-2">
+                <div class="city-marker"></div>
+                <span>City</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="place-marker"></div>
+                <span>Tourist Place</span>
+              </div>
+            </div>
+          </section>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Timeline -->
+            <div class="lg:col-span-2 space-y-6">
+              <h2
+                class="text-2xl font-bold text-gray-800 flex items-center gap-3"
+              >
+                <i class="fas fa-calendar-alt text-teal-600"></i>
+                City-by-City Timeline
+              </h2>
+
+              <div id="daysContainer" class="space-y-6">
+                <!-- Days will be loaded here -->
+              </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+              <!-- Cities List with limited height and scroll -->
+              <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3
+                  class="font-bold text-gray-800 mb-4 flex items-center gap-2"
+                >
+                  <i class="fas fa-map-pin text-teal-600"></i>
+                  Cities List
+                </h3>
+                <div id="citiesList" class="space-y-3 scrollable-cities">
+                  <!-- Cities will be loaded here -->
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100 text-center">
+                  <p class="text-xs text-slate-500">Scroll to see all cities</p>
+                </div>
+              </div>
+
+              <!-- Budget Card -->
+              <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3
+                  class="font-bold text-gray-800 mb-4 flex items-center gap-2"
+                >
+                  <i class="fas fa-chart-pie text-teal-600"></i>
+                  Budget Overview
+                </h3>
+                <div class="mb-6">
+                  <canvas id="budgetChart" height="200"></canvas>
+                </div>
+                <div id="budgetDetails" class="space-y-4">
+                  <!-- Budget details injected here -->
+                </div>
+                <div class="mt-6 pt-6 border-t border-slate-100">
+                  <div
+                    class="flex justify-between items-center font-bold text-gray-800 text-lg"
+                  >
+                    <span>Total Estimated Cost</span>
+                    <span id="totalCost" class="text-teal-600 text-xl"
+                      >Loading...</span
+                    >
+                  </div>
+                  <p class="text-sm text-gray-500 mt-2" id="budgetDescription">
+                    Per person for the entire trip
+                  </p>
+                </div>
+              </div>
+
+              <!-- Emergency -->
+              <div
+                class="bg-gradient-to-br from-red-50 to-red-100 rounded-2xl p-6 border border-red-200"
+              >
+                <h3
+                  class="font-bold text-red-900 mb-4 flex items-center gap-2 text-lg"
+                >
+                  <i class="fas fa-exclamation-triangle text-red-600"></i>
+                  Emergency Contacts
+                </h3>
+                <div id="emergencyList" class="space-y-4">
+                  <!-- Emergency info injected here -->
+                </div>
+                <div
+                  id="emergencyNotes"
+                  class="mt-6 pt-6 border-t border-red-200"
+                >
+                  <!-- Emergency notes injected here -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Photo Gallery -->
+          <section class="bg-white rounded-3xl shadow-lg p-8">
+            <h2
+              class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-3"
+            >
+              <i class="fas fa-images text-teal-600"></i>
+              City & Destination Gallery
+            </h2>
+            <div
+              id="photoGallery"
+              class="grid grid-cols-2 md:grid-cols-4 gap-4"
+            >
+              <!-- Photos injected here -->
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+      <div class="container mx-auto px-4 text-center">
+        <p class="text-gray-400">Ceylon Journey Weaver • Generated with AI</p>
+        <p class="text-gray-500 text-sm mt-2">
+          Images provided by Unsplash API • City-based itinerary generation
+        </p>
+      </div>
+    </footer>
+
+    <!-- Templates -->
+    <template id="dayCardTemplate">
+      <div
+        class="bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-lg transition-shadow relative"
+        data-city=""
+      >
+        <div class="p-6">
+          <div class="flex items-start gap-4 mb-4">
+            <div
+              class="w-12 h-12 bg-gradient-to-br from-teal-600 to-emerald-500 rounded-xl flex items-center justify-center text-white font-bold text-lg shrink-0 day-number"
+            >
+              1
+            </div>
+            <div class="flex-1">
+              <h3 class="text-xl font-bold text-gray-800 day-theme">
+                Day Theme
+              </h3>
+              <div class="flex items-center gap-2 mt-2">
+                <span
+                  class="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium flex items-center gap-1"
+                >
+                  <i class="fas fa-city"></i>
+                  <span class="day-city">City</span>
+                </span>
+                <span
+                  class="text-slate-500 text-sm day-accommodation flex items-center gap-1"
+                >
+                  <i class="fas fa-home"></i>
+                  <span>Accommodation</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-4 day-activities">
+            <!-- Activities injected here -->
+          </div>
+        </div>
+        <div
+          class="bg-slate-50 px-6 py-3 border-t border-slate-100 flex items-center justify-between text-sm text-slate-600"
+        >
+          <span class="flex items-center gap-1">
+            <i class="fas fa-car"></i>
+            <span class="day-transport">Transport</span>
+          </span>
+          <button
+            class="text-teal-600 hover:underline text-sm font-medium view-details-btn"
+            onclick="focusOnCityMap(this.closest('[data-city]').dataset.city)"
+          >
+            View on Map
+          </button>
+        </div>
+      </div>
+    </template>
+
+    <template id="activityTemplate">
+      <div
+        class="flex gap-4 p-3 rounded-xl hover:bg-slate-50 transition-colors group"
+      >
+        <div class="w-16 shrink-0">
+          <span
+            class="activity-time block text-xs font-semibold text-teal-600 bg-teal-50 rounded-lg py-1 px-2 text-center"
+            >Time</span
+          >
+        </div>
+        <div class="flex-1">
+          <h4 class="font-semibold text-gray-800 activity-title mb-1">
+            Activity
+          </h4>
+          <p class="text-sm text-slate-600 activity-description line-clamp-2">
+            Description
+          </p>
+          <div class="flex items-center gap-3 mt-2 text-xs text-slate-500">
+            <span class="flex items-center gap-1 activity-location">
+              <i class="fas fa-map-marker-alt"></i>
+              <span>Location</span>
+            </span>
+            <span class="flex items-center gap-1 activity-category">
+              <i class="fas fa-tag"></i>
+              <span>Category</span>
+            </span>
+          </div>
+        </div>
+        <div
+          class="w-24 h-16 rounded-lg bg-slate-200 overflow-hidden shrink-0 activity-image hidden md:block"
+        >
+          <img
+            src=""
+            alt=""
+            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          />
+        </div>
+      </div>
+    </template>
+
+    <template id="cityOverviewTemplate">
+      <div class="text-center">
+        <div class="h-24 w-full mb-3 rounded-lg overflow-hidden">
+          <img src="" alt="" class="w-full h-full object-cover city-image" />
+        </div>
+        <h4 class="font-semibold text-gray-800 city-name">City Name</h4>
+        <p class="text-xs text-slate-600 city-region">Region</p>
+        <div
+          class="mt-2 text-xs text-teal-600 flex items-center justify-center gap-1"
+        >
+          <i class="fas fa-calendar-day"></i>
+          <span class="city-days">1 day</span>
+        </div>
+      </div>
+    </template>
+
+    <template id="cityListItemTemplate">
+      <div
+        class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer city-item"
+        data-city=""
+      >
+        <div class="w-12 h-12 rounded-lg bg-slate-200 overflow-hidden shrink-0">
+          <img src="" alt="" class="w-full h-full object-cover city-image" />
+        </div>
+        <div class="flex-1 min-w-0">
+          <h4 class="font-medium text-gray-800 truncate city-name">
+            City Name
+          </h4>
+          <p class="text-xs text-slate-500 city-region">Region</p>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="text-xs text-teal-600">
+              <i class="fas fa-map-marker-alt"></i>
+              <span class="city-places-count">0 places</span>
+            </span>
+          </div>
+        </div>
+        <i class="fas fa-chevron-right text-slate-400"></i>
+      </div>
+    </template>
+
+    <template id="budgetItemTemplate">
+      <div class="budget-item p-4 bg-slate-50 rounded-lg">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center">
+            <i class="budget-icon text-teal-600 mr-3 text-lg"></i>
+            <div>
+              <p class="font-medium text-gray-800 budget-category">Category</p>
+              <p class="text-sm text-gray-500 budget-description">
+                Description
+              </p>
+            </div>
+          </div>
+          <span class="font-bold text-gray-800 budget-amount">$0-0</span>
+        </div>
+      </div>
+    </template>
+
+    <template id="emergencyItemTemplate">
+      <div class="bg-white p-4 rounded-lg shadow-sm border border-red-100">
+        <div class="flex justify-between items-center">
+          <div>
+            <span class="font-bold text-red-800 text-lg emergency-title"
+              >Service</span
+            >
+            <p class="text-sm text-red-600 emergency-description">
+              Description
+            </p>
+          </div>
+          <span class="text-2xl font-bold text-red-900 emergency-number"
+            >000</span
+          >
+        </div>
+      </div>
+    </template>
+
+    <template id="emergencyNoteTemplate">
+      <li class="flex items-start emergency-note-item p-2 rounded-lg">
+        <i class="fas fa-check-circle text-red-600 mr-2 mt-1"></i>
+        <span class="text-sm text-red-800 emergency-note-text">Note text</span>
+      </li>
+    </template>
+
+    <template id="photoItemTemplate">
+      <div
+        class="aspect-square rounded-xl overflow-hidden bg-slate-200 hover:shadow-lg transition-shadow cursor-pointer group relative"
+      >
+        <img
+          src=""
+          alt=""
+          class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 photo-image"
+        />
+        <div
+          class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3"
+        >
+          <span class="text-white text-sm font-medium photo-caption"
+            >Caption</span
+          >
+        </div>
+      </div>
+    </template>
+
+    <script>
+      // Template 1 specific code
+      let map = null;
+      let cityMarkers = [];
+      let placeMarkers = [];
+      let currentItinerary = null;
+      let satelliteLayer = null;
+      let budgetChart = null;
+
+      // Safe budget parsing function
+      function parseBudgetAmount(budgetAmount) {
+        if (!budgetAmount) return 50;
+
+        try {
+          // If it's already a number, return it
+          if (typeof budgetAmount === "number") {
+            return budgetAmount;
+          }
+
+          // If it's a string, try to parse it
+          if (typeof budgetAmount === "string") {
+            // Remove any non-numeric characters except dash and dot
+            const cleanStr = budgetAmount.replace(/[^\d.-]/g, "");
+
+            // Check if it's a range (contains dash)
+            if (cleanStr.includes("-")) {
+              const parts = cleanStr.split("-");
+              const firstPart = parseFloat(parts[0]);
+              return isNaN(firstPart) ? 50 : firstPart;
+            }
+
+            // Try to parse as a single number
+            const num = parseFloat(cleanStr);
+            return isNaN(num) ? 50 : num;
+          }
+
+          // Default fallback
+          return 50;
+        } catch (error) {
+          console.error("Error parsing budget amount:", error);
+          return 50;
+        }
+      }
+
+      // Safe currency formatting
+      function formatCurrency(amount) {
+        if (!amount && amount !== 0) return "N/A";
+
+        try {
+          // If it's already a number, format it
+          if (typeof amount === "number") {
+            return `$${amount.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+          }
+
+          // If it's a string, check if it already has currency formatting
+          if (typeof amount === "string") {
+            // Check if it already has a dollar sign
+            if (amount.includes("$") || amount.includes("USD")) {
+              return amount;
+            }
+
+            // Try to parse as number
+            const num = parseFloat(amount.replace(/[^\d.-]/g, ""));
+            if (!isNaN(num)) {
+              return `$${num.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+            }
+
+            return amount;
+          }
+
+          // Default fallback
+          return String(amount);
+        } catch (error) {
+          console.error("Error formatting currency:", error);
+          return "N/A";
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const sessionId = urlParams.get("session_id");
+
+        // Update template links with session ID
+        if (sessionId) {
+          document.getElementById("template2Link").href =
+            `/template/2?session_id=${sessionId}`;
+          document.getElementById("template3Link").href =
+            `/template/3?session_id=${sessionId}`;
+        }
+
+        initTemplate(1);
+      });
+
+      // UPDATED renderItinerary function for Template 1
+      window.renderItinerary = function (data) {
+        currentItinerary = data.itinerary;
+        displayItinerary(data.itinerary, data.trip_details);
+        initializeMap(data.itinerary);
+
+        // Show AI generation badge if AI-generated
+        if (data.itinerary.source === "ai_generated") {
+          const header = document.querySelector("header");
+          const aiBadge = document.createElement("div");
+          aiBadge.className =
+            "absolute top-4 left-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-3 py-1 rounded-full text-sm font-medium z-20 backdrop-blur-md border border-white/30";
+          aiBadge.innerHTML =
+            '<i class="fas fa-robot mr-1"></i> AI-Generated Itinerary';
+          header.appendChild(aiBadge);
+        }
+
+        // Display day costs
+        if (data.itinerary.days && data.itinerary.days.length > 0) {
+          displayDayCosts(data.itinerary.days);
+        }
+      };
+
+      // NEW FUNCTION: Add day cost badges
+      function displayDayCosts(days) {
+        const daysContainer = document.getElementById("daysContainer");
+        days.forEach((day) => {
+          const dayElement = daysContainer.querySelector(
+            `[data-day="${day.day}"]`,
+          );
+          if (dayElement) {
+            const costBadge = document.createElement("div");
+            costBadge.className = "day-cost-badge";
+            costBadge.textContent =
+              formatCurrency(day.estimated_cost) || "$100-150";
+            dayElement.querySelector(".relative").appendChild(costBadge);
+          }
+        });
+      }
+
+      function displayItinerary(itinerary, tripDetails) {
+        console.log("Displaying itinerary:", itinerary);
+
+        // Update header with actual email-extracted data
+        document.getElementById("tripTitle").textContent =
+          itinerary.name || "Sri Lanka Discovery";
+        document.getElementById("tripDuration").textContent =
+          itinerary.duration || "7 Days";
+        document.getElementById("tripBudget").textContent =
+          itinerary.budget || "Mid-range";
+        document.getElementById("tripSubtitle").textContent =
+          `Personalized for ${itinerary.travelers || "2 people"}`;
+        document.getElementById("tripCities").textContent =
+          `${itinerary.cities?.length || 0} Cities`;
+
+        // Display cities overview
+        displayCitiesOverview(itinerary.cities, itinerary.days);
+
+        // Display days
+        const daysContainer = document.getElementById("daysContainer");
+        daysContainer.innerHTML = "";
+
+        if (itinerary.days && itinerary.days.length > 0) {
+          itinerary.days.forEach((day) => {
+            const dayTemplate = document
+              .getElementById("dayCardTemplate")
+              .content.cloneNode(true);
+
+            // Add data-day attribute for day cost display
+            dayTemplate
+              .querySelector("div[data-city]")
+              .setAttribute("data-day", day.day || 1);
+
+            dayTemplate.querySelector(".day-number").textContent = day.day || 1;
+            dayTemplate.querySelector(".day-theme").textContent =
+              day.theme || `Day ${day.day || 1} in ${day.city || "Sri Lanka"}`;
+            dayTemplate.querySelector(".day-city").textContent =
+              day.city || "Multiple Cities";
+            dayTemplate.querySelector(".day-accommodation").innerHTML = `
+                      <i class="fas fa-home"></i>
+                      <span>${day.accommodation?.name || day.accommodation || "Hotel accommodation"}</span>
+                  `;
+            dayTemplate.querySelector(".day-transport").textContent =
+              day.transport?.type || day.transport || "Private transport";
+            dayTemplate.querySelector("div[data-city]").dataset.city =
+              day.city || "";
+
+            // Add activities
+            const activitiesContainer =
+              dayTemplate.querySelector(".day-activities");
+            if (day.activities && day.activities.length > 0) {
+              day.activities.forEach((activity) => {
+                const activityTemplate = document
+                  .getElementById("activityTemplate")
+                  .content.cloneNode(true);
+
+                activityTemplate.querySelector(".activity-time").textContent =
+                  activity.time || "Full Day";
+                activityTemplate.querySelector(".activity-title").textContent =
+                  activity.title || "City Exploration";
+                activityTemplate.querySelector(
+                  ".activity-description",
+                ).textContent =
+                  (
+                    activity.description ||
+                    "Explore the city and local attractions"
+                  ).substring(0, 100) + "...";
+                activityTemplate.querySelector(
+                  ".activity-location span",
+                ).textContent = activity.location || day.city || "City Center";
+                activityTemplate.querySelector(
+                  ".activity-category span",
+                ).textContent = activity.category || "Sightseeing";
+
+                if (activity.image) {
+                  activityTemplate.querySelector(".activity-image img").src =
+                    activity.image;
+                }
+
+                activitiesContainer.appendChild(activityTemplate);
+              });
+            } else {
+              // Add default activities if none provided
+              const defaultActivities = [
+                {
+                  time: "9:00 AM",
+                  title: `Explore ${day.city || "the city"}`,
+                  description: "Discover local attractions and cultural sites",
+                  location: day.city || "City Center",
+                  category: "Cultural",
+                },
+                {
+                  time: "2:00 PM",
+                  title: "Lunch & Leisure",
+                  description: "Enjoy local cuisine and relax",
+                  location: day.city || "Local Restaurant",
+                  category: "Food",
+                },
+              ];
+
+              defaultActivities.forEach((activity) => {
+                const activityTemplate = document
+                  .getElementById("activityTemplate")
+                  .content.cloneNode(true);
+
+                activityTemplate.querySelector(".activity-time").textContent =
+                  activity.time;
+                activityTemplate.querySelector(".activity-title").textContent =
+                  activity.title;
+                activityTemplate.querySelector(
+                  ".activity-description",
+                ).textContent = activity.description;
+                activityTemplate.querySelector(
+                  ".activity-location span",
+                ).textContent = activity.location;
+                activityTemplate.querySelector(
+                  ".activity-category span",
+                ).textContent = activity.category;
+
+                activitiesContainer.appendChild(activityTemplate);
+              });
+            }
+
+            daysContainer.appendChild(dayTemplate);
+          });
+        }
+
+        // Display cities sidebar
+        displayCitiesList(itinerary.cities, itinerary.days);
+
+        // Display photos
+        displayPhotos(itinerary.places, itinerary.cities);
+
+        // Display budget with actual data from email
+        if (itinerary.budget_info) {
+          displayBudget(
+            itinerary.budget_info,
+            itinerary.travelers_count || 2,
+            itinerary.duration_days || 7,
+          );
+        } else {
+          // Fallback budget display
+          const fallbackBudget = {
+            categories: [
+              {
+                category: "Accommodation",
+                budget: { mid: "$50-100" },
+                icon: "bed",
+              },
+              {
+                category: "Food & Dining",
+                budget: { mid: "$20-40" },
+                icon: "utensils",
+              },
+              { category: "Transport", budget: { mid: "$30-50" }, icon: "car" },
+              {
+                category: "Activities",
+                budget: { mid: "$40-80" },
+                icon: "ticket",
+              },
+            ],
+            total: "$800-1200",
+            level: itinerary.budget || "mid-range",
+          };
+          displayBudget(
+            fallbackBudget,
+            itinerary.travelers_count || 2,
+            itinerary.duration_days || 7,
+          );
+        }
+
+        // Display emergency info
+        if (itinerary.emergency_info) {
+          displayEmergencyInfo(itinerary.emergency_info);
+        }
+
+        // Update budget description
+        document.getElementById("budgetDescription").textContent =
+          `Per ${itinerary.travelers_count > 1 ? "person" : "trip"} for ${itinerary.duration_days || 7} days`;
+
+        // Show content
+        document.getElementById("loading").classList.add("hidden");
+        document.getElementById("content").classList.remove("hidden");
+      }
+
+      function displayCitiesOverview(cities, days) {
+        const container = document.getElementById("citiesOverview");
+        if (!container) return;
+
+        if (!cities || cities.length === 0) {
+          container.innerHTML =
+            '<p class="text-slate-600 col-span-4 text-center py-8">Loading city information...</p>';
+          return;
+        }
+
+        container.innerHTML = "";
+
+        cities.forEach((city) => {
+          const daysInCity = days
+            ? days.filter((day) => day.city === city.name).length
+            : 1;
+          const template = document
+            .getElementById("cityOverviewTemplate")
+            .content.cloneNode(true);
+
+          template.querySelector(".city-name").textContent =
+            city.name || "City";
+          template.querySelector(".city-region").textContent =
+            city.region || "Region";
+          template.querySelector(".city-image").src =
+            city.image_url ||
+            "https://images.unsplash.com/photo-1552465011-b4e30bf7349d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80";
+          template.querySelector(".city-days").textContent =
+            `${daysInCity} day${daysInCity !== 1 ? "s" : ""}`;
+
+          container.appendChild(template);
+        });
+      }
+
+      function displayCitiesList(cities, days) {
+        const container = document.getElementById("citiesList");
+        if (!container) return;
+
+        container.innerHTML = "";
+
+        if (!cities || cities.length === 0) {
+          container.innerHTML =
+            '<p class="text-slate-600 text-center py-4">Loading cities...</p>';
+          return;
+        }
+
+        cities.forEach((city) => {
+          const daysInCity = days
+            ? days.filter((day) => day.city === city.name).length
+            : 1;
+          const placesCount = city.places_count || 0;
+
+          const template = document
+            .getElementById("cityListItemTemplate")
+            .content.cloneNode(true);
+
+          template.querySelector(".city-name").textContent = city.name;
+          template.querySelector(".city-region").textContent = city.region;
+          template.querySelector(".city-image").src =
+            city.image_url ||
+            "https://images.unsplash.com/photo-1552465011-b4e30bf7349d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80";
+          template.querySelector(".city-places-count").textContent =
+            `${placesCount} place${placesCount !== 1 ? "s" : ""}`;
+          template.querySelector(".city-item").dataset.city = city.name;
+          template.querySelector(".city-item").onclick = () =>
+            focusOnCityMap(city.name);
+
+          container.appendChild(template);
+        });
+      }
+
+      function displayBudget(budgetInfo, travelersCount, durationDays) {
+        console.log("Displaying budget:", budgetInfo);
+
+        // Create chart
+        const ctx = document.getElementById("budgetChart").getContext("2d");
+        const categories = budgetInfo.categories || [];
+
+        // Clear any existing chart
+        if (budgetChart) {
+          budgetChart.destroy();
+        }
+
+        // Calculate values for chart using safe parsing
+        const chartData = categories.map((c) => {
+          const budgetAmount = c.budget
+            ? c.budget[budgetInfo.level?.split("-")[0]] ||
+              c.budget.mid ||
+              c.budget
+            : "$50-100";
+          return parseBudgetAmount(budgetAmount);
+        });
+
+        if (chartData.length > 0) {
+          budgetChart = new Chart(ctx, {
+            type: "doughnut",
+            data: {
+              labels: categories.map((c) => c.category || "Category"),
+              datasets: [
+                {
+                  data: chartData,
+                  backgroundColor: ["#0f766e", "#f59e0b", "#ec4899", "#3b82f6"],
+                  borderWidth: 0,
+                  borderRadius: 8,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: "bottom",
+                  labels: {
+                    padding: 20,
+                    usePointStyle: true,
+                    pointStyle: "circle",
+                  },
+                },
+              },
+              cutout: "60%",
+            },
+          });
+        }
+
+        // Display budget details
+        const container = document.getElementById("budgetDetails");
+        container.innerHTML = "";
+
+        if (categories && categories.length > 0) {
+          categories.forEach((category) => {
+            const template = document
+              .getElementById("budgetItemTemplate")
+              .content.cloneNode(true);
+
+            template.querySelector(".budget-icon").className =
+              `fas fa-${category.icon || "dollar-sign"} text-teal-600 mr-3 text-lg`;
+            template.querySelector(".budget-category").textContent =
+              category.category || "Expense";
+            template.querySelector(".budget-description").textContent =
+              getBudgetDescription(category.category);
+
+            // Get the budget amount for the current level
+            const budgetLevel = budgetInfo.level
+              ? budgetInfo.level.split("-")[0]
+              : "mid";
+            let budgetAmount = category.budget
+              ? category.budget[budgetLevel] ||
+                category.budget.mid ||
+                category.budget ||
+                "$0-0"
+              : "$0-0";
+
+            // Ensure budgetAmount is a string
+            if (typeof budgetAmount !== "string") {
+              budgetAmount = String(budgetAmount || "$0-0");
+            }
+
+            template.querySelector(".budget-amount").textContent =
+              formatCurrency(budgetAmount);
+
+            container.appendChild(template);
+          });
+        } else {
+          // Fallback budget display
+          const fallbackCategories = [
+            { category: "Accommodation", amount: "$50-100", icon: "bed" },
+            { category: "Food & Dining", amount: "$20-40", icon: "utensils" },
+            { category: "Transport", amount: "$30-50", icon: "car" },
+            { category: "Activities", amount: "$40-80", icon: "ticket" },
+          ];
+
+          fallbackCategories.forEach((category) => {
+            const template = document
+              .getElementById("budgetItemTemplate")
+              .content.cloneNode(true);
+
+            template.querySelector(".budget-icon").className =
+              `fas fa-${category.icon} text-teal-600 mr-3 text-lg`;
+            template.querySelector(".budget-category").textContent =
+              category.category;
+            template.querySelector(".budget-description").textContent =
+              getBudgetDescription(category.category);
+            template.querySelector(".budget-amount").textContent =
+              category.amount;
+
+            container.appendChild(template);
+          });
+        }
+
+        // Calculate total based on duration and travelers
+        let totalAmount = budgetInfo.total || "$800-1200";
+        if (travelersCount > 2) {
+          // Adjust for more travelers
+          const baseAmount = totalAmount
+            .toString()
+            .replace(/[^0-9-]/g, "")
+            .split("-");
+          if (baseAmount.length >= 2) {
+            const min = (parseFloat(baseAmount[0]) * travelersCount) / 2;
+            const max = (parseFloat(baseAmount[1]) * travelersCount) / 2;
+            totalAmount = `$${Math.round(min)}-$${Math.round(max)}`;
+          }
+        }
+
+        document.getElementById("totalCost").textContent =
+          formatCurrency(totalAmount);
+      }
+
+      function getBudgetDescription(category) {
+        const descriptions = {
+          Accommodation: "Hotels, guesthouses & stays",
+          "Food & Dining": "Meals, snacks & drinks",
+          Transport: "Taxis, buses & transfers",
+          Activities: "Tours, tickets & experiences",
+        };
+        return descriptions[category] || "Daily expenses";
+      }
+
+      function displayEmergencyInfo(emergencyInfo) {
+        const container = document.getElementById("emergencyList");
+        const notesContainer = document.getElementById("emergencyNotes");
+
+        if (!container) return;
+
+        container.innerHTML = "";
+
+        // Create emergency contact items
+        const emergencyItems = [
+          {
+            title: "Police",
+            number: emergencyInfo.police || "119",
+            desc: "General emergency",
+          },
+          {
+            title: "Ambulance",
+            number: emergencyInfo.ambulance || "110",
+            desc: "Medical emergency",
+          },
+          {
+            title: "Fire",
+            number: emergencyInfo.fire || "110",
+            desc: "Fire emergency",
+          },
+          {
+            title: "Tourist Police",
+            number: emergencyInfo.tourist_police || "+94 11 242 1052",
+            desc: "Tourist assistance",
+          },
+          {
+            title: "Emergency Services",
+            number: emergencyInfo.emergency_services || "112",
+            desc: "General emergency",
+          },
+        ];
+
+        emergencyItems.forEach((item) => {
+          const template = document
+            .getElementById("emergencyItemTemplate")
+            .content.cloneNode(true);
+
+          template.querySelector(".emergency-title").textContent = item.title;
+          template.querySelector(".emergency-description").textContent =
+            item.desc;
+          template.querySelector(".emergency-number").textContent = item.number;
+
+          container.appendChild(template);
+        });
+
+        // Create emergency notes section
+        if (notesContainer && emergencyInfo.important_notes) {
+          notesContainer.innerHTML = `
+            <h4 class="font-bold text-red-900 mb-3">Important Notes</h4>
+            <ul class="space-y-2">
+          `;
+
+          emergencyInfo.important_notes.forEach((note) => {
+            const template = document
+              .getElementById("emergencyNoteTemplate")
+              .content.cloneNode(true);
+
+            template.querySelector(".emergency-note-text").textContent = note;
+            notesContainer.querySelector("ul").appendChild(template);
+          });
+
+          notesContainer.querySelector("ul").innerHTML += "</ul>";
+        }
+      }
+
+      function displayPhotos(places, cities) {
+        const container = document.getElementById("photoGallery");
+        if (!container) return;
+
+        container.innerHTML = "";
+
+        // Combine city and place images
+        const allImages = [];
+
+        // Add city images
+        if (cities && cities.length > 0) {
+          cities.forEach((city) => {
+            if (city.image_url) {
+              allImages.push({
+                url: city.image_url,
+                caption: `${city.name} - ${city.region}`,
+              });
+            }
+          });
+        }
+
+        // Add place images
+        if (places && places.length > 0) {
+          places.slice(0, 8).forEach((place) => {
+            if (place.image_url) {
+              allImages.push({
+                url: place.image_url,
+                caption: `${place.name} • ${place.city}`,
+              });
+            }
+          });
+        }
+
+        // Add fallback images if no images available
+        if (allImages.length === 0) {
+          const fallbackImages = [
+            {
+              url: "https://images.unsplash.com/photo-1552465011-b4e30bf7349d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+              caption: "Sri Lanka Landscape",
+            },
+            {
+              url: "https://images.unsplash.com/photo-1593693399743-5535ab4c0a8f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+              caption: "Sri Lanka Culture",
+            },
+            {
+              url: "https://images.unsplash.com/photo-1548013146-72479768bada?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+              caption: "Sri Lanka Beach",
+            },
+            {
+              url: "https://images.unsplash.com/photo-1560829552-2d6f4f5a9095?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+              caption: "Sri Lanka Temple",
+            },
+          ];
+          allImages.push(...fallbackImages);
+        }
+
+        // Display images
+        allImages.slice(0, 8).forEach((image) => {
+          const template = document
+            .getElementById("photoItemTemplate")
+            .content.cloneNode(true);
+
+          template.querySelector(".photo-image").src = image.url;
+          template.querySelector(".photo-caption").textContent = image.caption;
+
+          container.appendChild(template);
+        });
+      }
+
+      function initializeMap(itinerary) {
+        // Initialize map centered on Sri Lanka
+        map = L.map("map").setView([7.8731, 80.7718], 7);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "© OpenStreetMap contributors",
+        }).addTo(map);
+
+        // Add city markers
+        if (itinerary.cities && itinerary.cities.length > 0) {
+          itinerary.cities.forEach((city, index) => {
+            const coordinates = [city.lat || 7.8731, city.lon || 80.7718];
+            const cityIcon = L.divIcon({
+              className: "city-marker",
+              html: `<div class="city-marker"></div>`,
+              iconSize: [16, 16],
+              iconAnchor: [8, 8],
+            });
+
+            const marker = L.marker(coordinates, { icon: cityIcon }).addTo(map);
+
+            const daysInCity = itinerary.days
+              ? itinerary.days.filter((day) => day.city === city.name).length
+              : 1;
+
+            marker.bindPopup(`
+              <div class="p-2" style="min-width: 200px;">
+                <h4 class="font-bold text-lg mb-1">${city.name}</h4>
+                <p class="text-sm text-slate-600 mb-2">${city.region}</p>
+                <div class="grid grid-cols-2 gap-2 mb-3 text-xs">
+                  <span class="bg-blue-50 text-blue-700 px-2 py-1 rounded">
+                    <i class="fas fa-calendar-day mr-1"></i>${daysInCity} day${daysInCity !== 1 ? "s" : ""}
+                  </span>
+                  <span class="bg-green-50 text-green-700 px-2 py-1 rounded">
+                    <i class="fas fa-map-marker-alt mr-1"></i>${city.places_count || 0} places
+                  </span>
+                </div>
+                <img src="${city.image_url || "https://images.unsplash.com/photo-1552465011-b4e30bf7349d?ixlib=rb-4.0.3"}" 
+                     alt="${city.name}" 
+                     class="w-full h-32 object-cover rounded mb-2">
+                <button onclick="focusOnCityMap('${city.name}')" 
+                        class="w-full mt-2 px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-sm rounded transition-colors">
+                  View Details
+                </button>
+              </div>
+            `);
+
+            cityMarkers.push({
+              marker: marker,
+              city: city.name,
+              coordinates: coordinates,
+            });
+          });
+        }
+
+        // Add place markers
+        if (itinerary.places && itinerary.places.length > 0) {
+          itinerary.places.forEach((place, index) => {
+            const cityCoords = getCityCoordinates(place.city);
+            const placeIcon = L.divIcon({
+              className: "place-marker",
+              html: `<div class="place-marker"></div>`,
+              iconSize: [14, 14],
+              iconAnchor: [7, 7],
+            });
+
+            const marker = L.marker(cityCoords, {
+              icon: placeIcon,
+              zIndexOffset: 1000,
+            }).addTo(map);
+
+            marker.bindPopup(`
+              <div class="p-2" style="min-width: 180px;">
+                <h4 class="font-bold text-sm mb-1">${place.name}</h4>
+                <p class="text-xs text-slate-600 mb-1">${place.category} • ${place.city}</p>
+                <p class="text-xs mb-2">${place.description ? place.description.substring(0, 80) + "..." : "Popular tourist destination"}</p>
+                <img src="${place.image_url || "https://images.unsplash.com/photo-1552465011-b4e30bf7349d?ixlib=rb-4.0.3"}" 
+                     alt="${place.name}" 
+                     class="w-full h-24 object-cover rounded mb-2">
+              </div>
+            `);
+
+            placeMarkers.push({
+              marker: marker,
+              place: place.name,
+              city: place.city,
+              index: index,
+            });
+          });
+        }
+
+        // Fit bounds to show all markers
+        if (cityMarkers.length > 0) {
+          const group = L.featureGroup(cityMarkers.map((m) => m.marker));
+          map.fitBounds(group.getBounds().pad(0.1));
+        }
+      }
+
+      function getCityCoordinates(cityName) {
+        const cityCoordinates = {
+          Colombo: [6.9271, 79.8612],
+          Kandy: [7.2906, 80.6337],
+          Galle: [6.0535, 80.221],
+          Sigiriya: [7.957, 80.7603],
+          "Nuwara Eliya": [6.9708, 80.7829],
+          Ella: [6.8675, 81.0486],
+          Yala: [6.3833, 81.5167],
+          Mirissa: [5.9455, 80.4583],
+          Bentota: [6.421, 79.9988],
+          "Arugam Bay": [6.8385, 81.8352],
+          Jaffna: [9.6615, 80.0255],
+          Dambulla: [7.8567, 80.6491],
+          Polonnaruwa: [7.9403, 81.0188],
+          Anuradhapura: [8.3114, 80.4037],
+          Trincomalee: [8.5874, 81.2152],
+        };
+
+        return cityCoordinates[cityName] || [7.8731, 80.7718];
+      }
+
+      function focusOnCityMap(cityName) {
+        const cityMarker = cityMarkers.find((m) => m.city === cityName);
+        if (cityMarker) {
+          cityMarker.marker.openPopup();
+          map.setView(cityMarker.coordinates, 10);
+
+          // Scroll to the day for this city
+          const dayElement = document.querySelector(
+            `[data-city="${cityName}"]`,
+          );
+          if (dayElement) {
+            dayElement.scrollIntoView({ behavior: "smooth", block: "center" });
+            dayElement.classList.add("ring-2", "ring-teal-500");
+            setTimeout(() => {
+              dayElement.classList.remove("ring-2", "ring-teal-500");
+            }, 3000);
+          }
+        }
+      }
+
+      function focusOnPlace(index) {
+        if (placeMarkers[index]) {
+          placeMarkers[index].marker.openPopup();
+          map.setView(placeMarkers[index].marker.getLatLng(), 12);
+        }
+      }
+
+      function resetMap() {
+        if (map && cityMarkers.length > 0) {
+          const group = L.featureGroup(cityMarkers.map((m) => m.marker));
+          map.fitBounds(group.getBounds().pad(0.1));
+        }
+      }
+
+      function toggleSatellite() {
+        if (satelliteLayer && map.hasLayer(satelliteLayer)) {
+          map.removeLayer(satelliteLayer);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "© OpenStreetMap contributors",
+          }).addTo(map);
+        } else {
+          map.eachLayer((layer) => {
+            if (
+              layer instanceof L.TileLayer &&
+              layer._url.includes("openstreetmap")
+            ) {
+              map.removeLayer(layer);
+            }
+          });
+          satelliteLayer = L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            {
+              attribution:
+                "Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community",
+            },
+          ).addTo(map);
+        }
+      }
+
+      function showCitiesOnly() {
+        placeMarkers.forEach((m) => m.marker.removeFrom(map));
+        cityMarkers.forEach((m) => m.marker.addTo(map));
+      }
+
+      function showPlacesOnly() {
+        cityMarkers.forEach((m) => m.marker.removeFrom(map));
+        placeMarkers.forEach((m) => m.marker.addTo(map));
+      }
+
+      function shareItinerary() {
+        if (navigator.share) {
+          navigator.share({
+            title: currentItinerary?.name || "Sri Lanka Itinerary",
+            text: `Check out my ${currentItinerary?.duration || "7-day"} trip to Sri Lanka!`,
+            url: window.location.href,
+          });
+        } else {
+          navigator.clipboard.writeText(window.location.href);
+          alert("Link copied to clipboard!");
+        }
+      }
+    </script>
+  </body>
+</html>

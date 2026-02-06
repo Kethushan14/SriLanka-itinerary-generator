@@ -8,8 +8,8 @@ FLASK_SECRET_KEY=
 
 # App Configuration
 
-DEBUG=True
-PORT=5000
+DEBUG=
+PORT=
 
 # GROQ Settings
 

@@ -1,0 +1,1292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Travel Package | Ceylon Journey Weaver</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="/static/js/itinerary.js"></script>
+    <style>
+      * {
+        font-family: "Inter", sans-serif;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: "Playfair Display", serif;
+      }
+      .package-header {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+      }
+      .package-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+      }
+      .price-tag {
+        background: linear-gradient(135deg, #0f766e 0%, #0e7490 100%);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: bold;
+      }
+      .city-package-card {
+        border-left: 4px solid #0f766e;
+        transition: all 0.3s ease;
+      }
+      .city-package-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(15, 118, 110, 0.15);
+      }
+      .day-cost-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: bold;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        z-index: 10;
+      }
+      .print-only {
+        display: none;
+      }
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+        .print-only {
+          display: block !important;
+        }
+        body {
+          background: white !important;
+          color: black !important;
+        }
+        .package-card {
+          box-shadow: none !important;
+          border: 1px solid #e5e7eb !important;
+          page-break-inside: avoid;
+        }
+        footer {
+          position: fixed;
+          bottom: 0;
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-800">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm no-print">
+      <div class="container mx-auto px-4">
+        <div class="flex justify-between items-center py-4">
+          <div class="flex items-center space-x-3">
+            <div
+              class="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-500 rounded-lg flex items-center justify-center"
+            >
+              <i class="fas fa-suitcase text-white"></i>
+            </div>
+            <div>
+              <h1 class="text-xl font-bold text-gray-800">
+                Ceylon Journey Weaver
+              </h1>
+              <p class="text-xs text-gray-600">Premium Travel Package</p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-4">
+            <a href="/" class="text-gray-600 hover:text-teal-600">
+              <i class="fas fa-home mr-1"></i> Home
+            </a>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <!-- Header -->
+    <header class="package-header relative">
+      <!-- Background Image with Overlay -->
+      <div class="absolute inset-0 z-0">
+        <img
+          src="https://plus.unsplash.com/premium_photo-1670552850883-5cd071a7a77d?q=80&w=1915&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+          alt="Sri Lanka Landscape"
+          class="w-full h-full object-cover"
+        />
+        <!-- Dark overlay for better text contrast -->
+        <div
+          class="absolute inset-0 bg-gradient-to-r from-gray-900/70 via-gray-900/50 to-gray-900/30"
+        ></div>
+        <!-- Gradient overlay for the original color scheme -->
+        <div
+          class="absolute inset-0 bg-gradient-to-r from-amber-600/30 via-orange-600/20 to-transparent"
+        ></div>
+      </div>
+
+      <div class="container mx-auto px-4 py-12 relative z-10">
+        <div
+          class="flex flex-col md:flex-row justify-between items-start md:items-center"
+        >
+          <div class="mb-8 md:mb-0">
+            <div
+              class="inline-flex items-center px-4 py-2 bg-white/30 backdrop-blur-sm rounded-full mb-4 border border-white/20"
+            >
+              <i class="fas fa-tag mr-2 text-white"></i>
+              <span id="packageCode" class="text-white font-medium"
+                >PKG-SL-2024</span
+              >
+            </div>
+            <h1
+              class="text-4xl md:text-5xl font-bold mb-4 text-white"
+              id="packageTitle"
+            >
+              Sri Lanka Discovery Package
+            </h1>
+            <p
+              class="text-xl opacity-95 mb-6 text-white/90"
+              id="packageSubtitle"
+            >
+              All-inclusive personalized city-based itinerary
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <span
+                class="px-3 py-1 bg-white/30 backdrop-blur-sm rounded-full text-sm border border-white/20"
+              >
+                <i class="fas fa-calendar mr-2 text-white"></i>
+                <span id="packageDuration" class="text-white">7 Days</span>
+              </span>
+              <span
+                class="px-3 py-1 bg-white/30 backdrop-blur-sm rounded-full text-sm border border-white/20"
+              >
+                <i class="fas fa-users mr-2 text-white"></i>
+                <span id="packageTravelers" class="text-white">2 Persons</span>
+              </span>
+              <span
+                class="px-3 py-1 bg-white/30 backdrop-blur-sm rounded-full text-sm border border-white/20"
+              >
+                <i class="fas fa-city mr-2 text-white"></i>
+                <span id="packageCities" class="text-white">3 Cities</span>
+              </span>
+              <span
+                class="px-3 py-1 bg-white/30 backdrop-blur-sm rounded-full text-sm border border-white/20"
+              >
+                <i class="fas fa-star mr-2 text-white"></i>
+                <span id="packageCategory" class="text-white">Premium</span>
+              </span>
+            </div>
+          </div>
+          <div class="text-center">
+            <div
+              class="price-tag text-3xl mb-2 bg-gradient-to-r from-teal-600 to-teal-700 shadow-lg"
+              id="packagePrice"
+            >
+              $899
+            </div>
+            <p class="text-sm opacity-95 mb-4 text-white">per person</p>
+            <button
+              onclick="window.print()"
+              class="px-8 py-3 bg-white text-amber-600 font-bold rounded-lg hover:bg-gray-100 no-print shadow-lg transition-all hover:shadow-xl hover:scale-105"
+            >
+              <i class="fas fa-print mr-2"></i>Print Package
+            </button>
+            <div class="print-only text-center mt-4">
+              <p class="text-sm text-white">
+                Reference:
+                <span id="printPackageCode" class="font-medium"
+                  >PKG-SL-2024</span
+                >
+              </p>
+              <p class="text-xs text-white/80">
+                Generated on: <span id="printDate"></span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Template Switcher -->
+    <div
+      class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm no-print"
+    >
+      <div class="container mx-auto px-4">
+        <div class="flex items-center justify-between py-3">
+          <div class="flex items-center gap-2 text-sm text-slate-600">
+            <span>View as:</span>
+          </div>
+          <div class="flex gap-2">
+            <a
+              id="template1Link"
+              class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors"
+            >
+              <i class="fas fa-map"></i>
+              <span class="hidden sm:inline">Map</span>
+            </a>
+            <a
+              id="template2Link"
+              class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors"
+            >
+              <i class="fas fa-book-open"></i>
+              <span class="hidden sm:inline">Journal</span>
+            </a>
+            <button
+              class="px-4 py-2 bg-amber-600 text-white rounded-lg text-sm font-medium flex items-center gap-2 shadow-md"
+            >
+              <i class="fas fa-suitcase"></i>
+              <span class="hidden sm:inline">Package</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+      <div class="max-w-6xl mx-auto">
+        <!-- Loading -->
+        <div id="loading" class="flex items-center justify-center py-20">
+          <div
+            class="animate-spin rounded-full h-12 w-12 border-4 border-amber-500 border-t-transparent"
+          ></div>
+        </div>
+
+        <div id="content" class="hidden space-y-8">
+          <!-- Package Highlights -->
+          <section class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8">
+              <i class="fas fa-sparkles text-amber-600 mr-3"></i>
+              Package Highlights
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="package-card p-6 text-center">
+                <div
+                  class="w-16 h-16 bg-gradient-to-br from-teal-500 to-emerald-600 rounded-full flex items-center justify-center text-white text-2xl mx-auto mb-4"
+                >
+                  <i class="fas fa-city"></i>
+                </div>
+                <h4 class="font-bold text-gray-800 mb-2">
+                  Multiple City Experience
+                </h4>
+                <p class="text-slate-600 text-sm">
+                  Experience diverse cities from cultural capitals to beach
+                  destinations
+                </p>
+              </div>
+              <div class="package-card p-6 text-center">
+                <div
+                  class="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-white text-2xl mx-auto mb-4"
+                >
+                  <i class="fas fa-car"></i>
+                </div>
+                <h4 class="font-bold text-gray-800 mb-2">
+                  Inter-City Transportation
+                </h4>
+                <p class="text-slate-600 text-sm">
+                  Seamless transfers between cities with experienced drivers
+                </p>
+              </div>
+              <div class="package-card p-6 text-center">
+                <div
+                  class="w-16 h-16 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center text-white text-2xl mx-auto mb-4"
+                >
+                  <i class="fas fa-compass"></i>
+                </div>
+                <h4 class="font-bold text-gray-800 mb-2">Local City Guides</h4>
+                <p class="text-slate-600 text-sm">
+                  Expert local guides in each city for authentic experiences
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- City Packages -->
+          <section class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8">
+              <i class="fas fa-map-marked-alt text-blue-600 mr-3"></i>
+              City Packages Included
+            </h2>
+            <div
+              id="cityPackages"
+              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
+              <!-- City packages will be loaded here -->
+            </div>
+          </section>
+
+          <!-- Itinerary Timeline -->
+          <section class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8">
+              <i class="fas fa-calendar-alt text-teal-600 mr-3"></i>
+              Detailed City-by-City Itinerary
+            </h2>
+            <div id="itineraryTimeline" class="space-y-8">
+              <!-- Days will be loaded here -->
+            </div>
+          </section>
+
+          <!-- What's Included -->
+          <section class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8">
+              <i class="fas fa-clipboard-check text-green-600 mr-3"></i>
+              What's Included
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div class="package-card p-8">
+                <h4 class="font-bold text-gray-800 mb-6 text-xl">
+                  <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                  Included in Package
+                </h4>
+                <ul id="includedList" class="space-y-4">
+                  <!-- Included items will be loaded here -->
+                </ul>
+              </div>
+              <div class="package-card p-8">
+                <h4 class="font-bold text-gray-800 mb-6 text-xl">
+                  <i class="fas fa-times-circle text-red-500 mr-3"></i>
+                  Not Included
+                </h4>
+                <ul id="excludedList" class="space-y-4">
+                  <!-- Excluded items will be loaded here -->
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Photo Gallery -->
+          <section class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8">
+              <i class="fas fa-images text-purple-600 mr-3"></i>
+              City & Destination Photos
+            </h2>
+            <div
+              id="destinationGallery"
+              class="grid grid-cols-2 md:grid-cols-4 gap-4"
+            >
+              <!-- Photos will be loaded here -->
+            </div>
+          </section>
+
+          <!-- Important Information -->
+          <section class="mb-12">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <!-- Budget Breakdown -->
+              <div class="package-card p-8">
+                <h4 class="font-bold text-gray-800 mb-6 text-xl">
+                  <i class="fas fa-money-bill-wave text-green-600 mr-3"></i>
+                  Cost Breakdown
+                </h4>
+                <div id="costBreakdown" class="space-y-4">
+                  <!-- Cost breakdown will be loaded here -->
+                </div>
+              </div>
+
+              <!-- Emergency Info -->
+              <div class="package-card p-8">
+                <h4 class="font-bold text-gray-800 mb-6 text-xl">
+                  <i class="fas fa-first-aid text-red-600 mr-3"></i>
+                  Emergency Contacts
+                </h4>
+                <div id="emergencyContacts" class="space-y-4">
+                  <!-- Emergency contacts will be loaded here -->
+                </div>
+              </div>
+
+              <!-- Quick Facts -->
+              <div class="package-card p-8 bg-teal-50">
+                <h4 class="font-bold text-gray-800 mb-6 text-xl">
+                  <i class="fas fa-lightbulb text-amber-600 mr-3"></i>
+                  City Quick Facts
+                </h4>
+                <div id="quickFacts" class="space-y-3">
+                  <!-- Quick facts will be loaded here -->
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8">
+      <div class="container mx-auto px-4">
+        <div class="max-w-6xl mx-auto">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+              <h4 class="font-bold text-lg mb-4">Ceylon Journey Weaver</h4>
+              <p class="text-gray-400 text-sm">
+                Professional travel packages and personalized city-based
+                itineraries.
+              </p>
+            </div>
+            <div>
+              <h4 class="font-bold text-lg mb-4">Quick Links</h4>
+              <ul class="space-y-2 text-sm text-gray-400">
+                <li><a href="/" class="hover:text-white">Home</a></li>
+                <li>
+                  <a id="footerTemplate1Link" class="hover:text-white"
+                    >Map View</a
+                  >
+                </li>
+                <li>
+                  <a id="footerTemplate2Link" class="hover:text-white"
+                    >Journal</a
+                  >
+                </li>
+                <li>
+                  <a href="#" class="hover:text-white">Package</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div
+            class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-500 text-sm"
+          >
+            <p>
+              © 2024 Ceylon Journey Weaver. All rights reserved. | AI-powered
+              itinerary generation | Images from Unsplash API
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Templates -->
+    <template id="dayCardTemplate">
+      <div class="package-card p-8 border-l-4 border-amber-500 relative">
+        <div class="day-cost-badge" id="dayCostBadge">$150-200</div>
+        <div class="flex items-start mb-6">
+          <div
+            class="w-14 h-14 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center text-white text-2xl font-bold mr-6 day-number"
+          >
+            1
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center gap-3 mb-2">
+              <h3 class="text-2xl font-bold text-gray-800 day-theme">
+                Day Theme
+              </h3>
+              <span
+                class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium"
+              >
+                <i class="fas fa-city mr-1"></i>
+                <span class="day-city">City</span>
+              </span>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <span
+                class="px-3 py-1 bg-slate-100 text-slate-700 text-sm rounded-full"
+              >
+                <i class="fas fa-hotel mr-2"></i>
+                <span class="day-accommodation">Hotel</span>
+              </span>
+              <span
+                class="px-3 py-1 bg-slate-100 text-slate-700 text-sm rounded-full"
+              >
+                <i class="fas fa-car mr-2"></i>
+                <span class="day-transport">Private Transport</span>
+              </span>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-lg font-bold text-gray-800">
+              Day <span class="day-index">1</span>
+            </div>
+            <div class="text-sm text-slate-600">Full day program</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="col-span-2">
+            <h4 class="font-bold text-gray-800 mb-4">Today's Activities</h4>
+            <div class="space-y-4 day-activities">
+              <!-- Activities will be loaded here -->
+            </div>
+          </div>
+          <div>
+            <h4 class="font-bold text-gray-800 mb-4">Today's Highlight</h4>
+            <div
+              class="aspect-video bg-slate-200 rounded-lg overflow-hidden mb-4 day-highlight-image"
+            >
+              <!-- Image will be loaded here -->
+            </div>
+            <p class="text-slate-600 text-sm day-highlight-text">
+              Highlight description
+            </p>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template id="activityItemTemplate">
+      <div class="flex items-start">
+        <span
+          class="w-20 px-3 py-2 bg-teal-100 text-teal-800 rounded-lg text-sm font-bold mr-4 activity-time"
+        >
+          9:00 AM
+        </span>
+        <div class="flex-1">
+          <h5 class="font-bold text-gray-800 mb-1 activity-title">
+            Activity Title
+          </h5>
+          <p class="text-slate-600 text-sm activity-description">
+            Detailed description of the activity and what to expect.
+          </p>
+          <div class="flex items-center mt-2 text-sm text-slate-500">
+            <i class="fas fa-clock mr-2"></i>
+            <span class="activity-duration mr-4">2-3 hours</span>
+            <i class="fas fa-map-marker-alt mr-2"></i>
+            <span class="activity-location">Location</span>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template id="includedItemTemplate">
+      <li class="flex items-center">
+        <i class="fas fa-check-circle text-green-500 mr-4"></i>
+        <span class="text-slate-700 included-text">Included item</span>
+      </li>
+    </template>
+
+    <template id="photoTemplate">
+      <div class="aspect-square bg-slate-200 rounded-lg overflow-hidden">
+        <img
+          src=""
+          alt=""
+          class="w-full h-full object-cover hover:scale-105 transition-transform duration-300 photo-image"
+        />
+      </div>
+    </template>
+
+    <template id="cityPackageTemplate">
+      <div class="city-package-card package-card p-6">
+        <div class="flex items-start mb-4">
+          <div class="w-16 h-16 rounded-lg overflow-hidden mr-4">
+            <img src="" alt="" class="w-full h-full object-cover city-image" />
+          </div>
+          <div class="flex-1">
+            <h4 class="font-bold text-gray-800 text-lg city-name">City Name</h4>
+            <p class="text-sm text-slate-600 city-region">Region</p>
+            <div class="mt-2 flex items-center text-sm">
+              <span class="text-blue-600 mr-4">
+                <i class="fas fa-calendar-day"></i>
+                <span class="city-days">1</span> day(s)
+              </span>
+              <span class="text-green-600">
+                <i class="fas fa-map-marker-alt"></i>
+                <span class="city-places">3</span> places
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-2 city-days-list">
+          <!-- Days in this city will be loaded here -->
+        </div>
+        <div class="mt-4 pt-4 border-t border-slate-100">
+          <button
+            class="w-full py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-sm font-medium transition-colors view-city-itinerary-btn no-print"
+            data-city=""
+          >
+            View Full Itinerary
+          </button>
+          <div class="print-only text-center text-sm text-slate-600">
+            City: <span class="city-name-print">City Name</span>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template id="cityDayTemplate">
+      <div class="flex items-center text-sm p-2 bg-blue-50 rounded">
+        <i class="fas fa-calendar-check text-blue-500 mr-3"></i>
+        <div>
+          <span class="font-medium">Day <span class="day-number">1</span></span>
+          <p class="text-slate-600 text-xs day-theme">Day theme</p>
+        </div>
+      </div>
+    </template>
+
+    <script>
+      // Template 3 specific code
+      let currentItinerary = null;
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const sessionId = urlParams.get("session_id");
+
+        // Update template links with session ID
+        if (sessionId) {
+          document.getElementById("template1Link").href =
+            `/template/1?session_id=${sessionId}`;
+          document.getElementById("template2Link").href =
+            `/template/2?session_id=${sessionId}`;
+          document.getElementById("footerTemplate1Link").href =
+            `/template/1?session_id=${sessionId}`;
+          document.getElementById("footerTemplate2Link").href =
+            `/template/2?session_id=${sessionId}`;
+        }
+
+        // Initialize template 3
+        if (typeof initTemplate === "function") {
+          initTemplate(3);
+        } else {
+          console.error("initTemplate function not found");
+          document.getElementById("loading").innerHTML = `
+            <div class="text-center py-12">
+              <i class="fas fa-exclamation-triangle text-4xl text-red-500 mb-4"></i>
+              <h3 class="text-xl font-bold text-gray-800 mb-2">Error Loading Template</h3>
+              <p class="text-gray-600 mb-6">Please return to the homepage and try again.</p>
+              <button onclick="window.location.href='/'" class="px-6 py-3 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition">
+                Return to Home
+              </button>
+            </div>
+          `;
+        }
+
+        // Set print date
+        document.getElementById("printDate").textContent =
+          new Date().toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          });
+      });
+
+      // Override the renderItinerary function for Template 3
+      window.renderItinerary = function (data) {
+        console.log("Rendering package template with data:", data);
+        currentItinerary = data.itinerary;
+        displayPackage(data.itinerary, data.trip_details);
+      };
+
+      // Safe string contains function
+      function stringContains(str, search) {
+        return str.indexOf(search) !== -1;
+      }
+
+      // Format currency safely
+      function formatCurrency(amount) {
+        if (!amount && amount !== 0) return "N/A";
+
+        try {
+          // If it's already a number, format it
+          if (typeof amount === "number") {
+            return `$${amount.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+          }
+
+          // If it's a string, check if it already has currency formatting
+          if (typeof amount === "string") {
+            // Check if it already has a dollar sign
+            if (amount.includes("$") || amount.includes("USD")) {
+              return amount;
+            }
+
+            // Try to parse as number
+            const num = parseFloat(amount.replace(/[^\d.-]/g, ""));
+            if (!isNaN(num)) {
+              return `$${num.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+            }
+
+            return amount;
+          }
+
+          // Default fallback
+          return String(amount);
+        } catch (error) {
+          console.error("Error formatting currency:", error);
+          return "N/A";
+        }
+      }
+
+      function displayPackage(itinerary, tripDetails) {
+        console.log("Displaying package for:", itinerary.name);
+
+        // Update header
+        const packageCode = `PKG-SL-${Math.floor(Math.random() * 10000)}`;
+        document.getElementById("packageCode").textContent = packageCode;
+        document.getElementById("printPackageCode").textContent = packageCode;
+        document.getElementById("packageTitle").textContent =
+          itinerary.name || `${itinerary.duration} Sri Lanka Discovery`;
+        document.getElementById("packageSubtitle").textContent =
+          `Personalized for ${itinerary.travelers || "2 people"}`;
+        document.getElementById("packageDuration").textContent =
+          itinerary.duration || "7 Days";
+        document.getElementById("packageTravelers").textContent =
+          itinerary.travelers || "2 Persons";
+        document.getElementById("packageCities").textContent =
+          `${itinerary.cities?.length || itinerary.stats?.cities_visited || 0} Cities`;
+        document.getElementById("packageCategory").textContent =
+          itinerary.budget === "luxury"
+            ? "Luxury"
+            : itinerary.budget === "budget"
+              ? "Standard"
+              : "Premium";
+
+        // Calculate and display price
+        const budgetMultiplier = {
+          budget: 0.7,
+          "mid-range": 1,
+          luxury: 1.8,
+        };
+        const basePrice = 899;
+        const multiplier = budgetMultiplier[itinerary.budget] || 1;
+        const price = Math.round(basePrice * multiplier);
+        document.getElementById("packagePrice").textContent = `$${price}`;
+
+        // Display city packages
+        displayCityPackages(itinerary.cities, itinerary.days);
+
+        // Display itinerary
+        displayItinerary(itinerary.days);
+
+        // Display included/excluded
+        displayInclusions(itinerary);
+
+        // Display gallery
+        displayGallery(itinerary.places, itinerary.cities);
+
+        // Display cost breakdown
+        displayCostBreakdown(itinerary);
+
+        // Display emergency contacts
+        displayEmergencyContacts(itinerary.emergency_info);
+
+        // Display quick facts
+        displayQuickFacts(itinerary);
+
+        // Show content
+        document.getElementById("loading").classList.add("hidden");
+        document.getElementById("content").classList.remove("hidden");
+      }
+
+      function displayCityPackages(cities, days) {
+        const container = document.getElementById("cityPackages");
+        if (!container) return;
+
+        if (!cities || cities.length === 0) {
+          container.innerHTML =
+            '<p class="text-slate-600 col-span-3 text-center py-8">No city data available</p>';
+          return;
+        }
+
+        container.innerHTML = "";
+
+        cities.forEach((city) => {
+          const cityDays = days
+            ? days.filter((day) => day.city === city.name)
+            : [];
+          const placesCount = city.places_count || 0;
+
+          const template = document
+            .getElementById("cityPackageTemplate")
+            .content.cloneNode(true);
+
+          template.querySelector(".city-name").textContent =
+            city.name || "City";
+          template.querySelector(".city-region").textContent =
+            city.region || "Region";
+          template.querySelector(".city-image").src =
+            city.image_url ||
+            "https://images.unsplash.com/photo-1552465011-b4e30bf7349d?ixlib=rb-4.0.3";
+          template.querySelector(".city-days").textContent = cityDays.length;
+          template.querySelector(".city-places").textContent = placesCount;
+          template.querySelector(".city-name-print").textContent =
+            city.name || "City";
+
+          const button = template.querySelector(".view-city-itinerary-btn");
+          button.setAttribute("data-city", city.name || "");
+          button.addEventListener("click", function () {
+            scrollToCitySection(this.getAttribute("data-city"));
+          });
+
+          // Add days for this city
+          const daysContainer = template.querySelector(".city-days-list");
+          cityDays.forEach((day) => {
+            const dayTemplate = document
+              .getElementById("cityDayTemplate")
+              .content.cloneNode(true);
+
+            dayTemplate.querySelector(".day-number").textContent = day.day;
+            dayTemplate.querySelector(".day-theme").textContent = day.theme
+              ? day.theme.length > 30
+                ? day.theme.substring(0, 30) + "..."
+                : day.theme
+              : `Day ${day.day}`;
+
+            daysContainer.appendChild(dayTemplate);
+          });
+
+          container.appendChild(template);
+        });
+      }
+
+      function displayItinerary(days) {
+        const container = document.getElementById("itineraryTimeline");
+        if (!container) return;
+
+        container.innerHTML = "";
+
+        if (!days || days.length === 0) {
+          container.innerHTML =
+            '<p class="text-slate-600 text-center py-8">No itinerary data available</p>';
+          return;
+        }
+
+        days.forEach((day) => {
+          const template = document
+            .getElementById("dayCardTemplate")
+            .content.cloneNode(true);
+
+          template.querySelector(".day-number").textContent = day.day;
+          template.querySelector(".day-index").textContent = day.day;
+          template.querySelector(".day-theme").textContent =
+            day.theme || `Day ${day.day}`;
+          template.querySelector(".day-city").textContent =
+            day.city || "Multiple Cities";
+
+          // Accommodation
+          let accommodationText = "Hotel accommodation";
+          if (day.accommodation) {
+            if (typeof day.accommodation === "string") {
+              accommodationText = day.accommodation;
+            } else if (day.accommodation.name) {
+              accommodationText = day.accommodation.name;
+            }
+          }
+          template.querySelector(".day-accommodation").textContent =
+            accommodationText;
+
+          // Transport
+          let transportText = "Private transport";
+          if (day.transport) {
+            if (typeof day.transport === "string") {
+              transportText = day.transport;
+            } else if (day.transport.type) {
+              transportText = day.transport.type;
+            }
+          }
+          template.querySelector(".day-transport").textContent = transportText;
+
+          // Day cost badge
+          const costBadge = template.querySelector(".day-cost-badge");
+          if (day.estimated_cost) {
+            costBadge.textContent = formatCurrency(day.estimated_cost);
+          } else {
+            costBadge.style.display = "none";
+          }
+
+          // Add activities
+          const activitiesContainer = template.querySelector(".day-activities");
+          const timeSlots = ["9:00 AM", "12:00 PM", "2:00 PM", "6:00 PM"];
+
+          if (day.activities && day.activities.length > 0) {
+            day.activities.forEach((activity, i) => {
+              const activityTemplate = document
+                .getElementById("activityItemTemplate")
+                .content.cloneNode(true);
+
+              activityTemplate.querySelector(".activity-time").textContent =
+                timeSlots[i] || activity.time || "Full Day";
+              activityTemplate.querySelector(".activity-title").textContent =
+                activity.title || `Activity in ${day.city}`;
+              activityTemplate.querySelector(
+                ".activity-description",
+              ).textContent =
+                (activity.description || "Enjoy your activities").substring(
+                  0,
+                  120,
+                ) + "...";
+              activityTemplate.querySelector(".activity-duration").textContent =
+                activity.duration || "2-3 hours";
+              activityTemplate.querySelector(".activity-location").textContent =
+                activity.location || day.city || "City Center";
+
+              activitiesContainer.appendChild(activityTemplate);
+            });
+          } else {
+            // Default activities
+            const defaultActivities = [
+              {
+                time: "9:00 AM",
+                title: "Morning Exploration",
+                desc: "Discover local attractions",
+              },
+              {
+                time: "12:00 PM",
+                title: "Lunch Break",
+                desc: "Enjoy local cuisine",
+              },
+              {
+                time: "2:00 PM",
+                title: "Afternoon Activities",
+                desc: "Continue exploration",
+              },
+              {
+                time: "6:00 PM",
+                title: "Evening Experience",
+                desc: "Relax and enjoy the evening",
+              },
+            ];
+
+            defaultActivities.forEach((activity) => {
+              const activityTemplate = document
+                .getElementById("activityItemTemplate")
+                .content.cloneNode(true);
+
+              activityTemplate.querySelector(".activity-time").textContent =
+                activity.time;
+              activityTemplate.querySelector(".activity-title").textContent =
+                activity.title;
+              activityTemplate.querySelector(
+                ".activity-description",
+              ).textContent = activity.desc;
+              activityTemplate.querySelector(".activity-duration").textContent =
+                "2-3 hours";
+              activityTemplate.querySelector(".activity-location").textContent =
+                day.city || "City Center";
+
+              activitiesContainer.appendChild(activityTemplate);
+            });
+          }
+
+          // Add highlight image
+          const imageContainer = template.querySelector(".day-highlight-image");
+          const highlightText = template.querySelector(".day-highlight-text");
+
+          if (day.activities && day.activities[0] && day.activities[0].image) {
+            imageContainer.innerHTML = `<img src="${day.activities[0].image}" alt="${day.theme}" class="w-full h-full object-cover">`;
+            highlightText.textContent =
+              day.activities[0].title || `Exploring ${day.city}`;
+          } else if (day.city_info && day.city_info.image_url) {
+            imageContainer.innerHTML = `<img src="${day.city_info.image_url}" alt="${day.city}" class="w-full h-full object-cover">`;
+            highlightText.textContent = `Exploring ${day.city}`;
+          } else {
+            // Fallback image
+            imageContainer.innerHTML = `<img src="https://images.unsplash.com/photo-1552465011-b4e30bf7349d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="${day.city}" class="w-full h-full object-cover">`;
+            highlightText.textContent = `Discover ${day.city || "Sri Lanka"}`;
+          }
+
+          container.appendChild(template);
+        });
+      }
+
+      function displayInclusions(itinerary) {
+        const includedList = document.getElementById("includedList");
+        const excludedList = document.getElementById("excludedList");
+
+        // Use itinerary inclusions if available, otherwise use defaults
+        const includedItems = itinerary.inclusions || [
+          "Accommodation in selected hotels in each city",
+          "Daily breakfast at hotel",
+          "Private air-conditioned vehicle for inter-city transfers",
+          "English speaking driver/guide",
+          "All government taxes",
+          "Entrance fees to mentioned sites",
+          "City-specific local guides",
+          "24/7 customer support",
+          "Hotel pickup and drop-off in each city",
+        ];
+
+        const excludedItems = itinerary.exclusions || [
+          "International airfare",
+          "Travel insurance",
+          "Lunch and dinner",
+          "Personal expenses",
+          "Tips and gratuities",
+          "Optional activities",
+          "Visa fees (if applicable)",
+          "Any other services not mentioned",
+        ];
+
+        includedList.innerHTML = "";
+        includedItems.forEach((item) => {
+          const template = document
+            .getElementById("includedItemTemplate")
+            .content.cloneNode(true);
+          template.querySelector(".included-text").textContent = item;
+          includedList.appendChild(template);
+        });
+
+        excludedList.innerHTML = "";
+        excludedItems.forEach((item) => {
+          const template = document
+            .getElementById("includedItemTemplate")
+            .content.cloneNode(true);
+          template
+            .querySelector("i")
+            .classList.replace("fa-check-circle", "fa-times-circle");
+          template
+            .querySelector("i")
+            .classList.replace("text-green-500", "text-red-500");
+          template.querySelector(".included-text").textContent = item;
+          excludedList.appendChild(template);
+        });
+      }
+
+      function displayGallery(places, cities) {
+        const container = document.getElementById("destinationGallery");
+        container.innerHTML = "";
+
+        // Add city photos
+        if (cities && cities.length > 0) {
+          cities.slice(0, 4).forEach((city) => {
+            const template = document
+              .getElementById("photoTemplate")
+              .content.cloneNode(true);
+            template.querySelector("img").src =
+              city.image_url ||
+              "https://images.unsplash.com/photo-1552465011-b4e30bf7349d?ixlib=rb-4.0.3";
+            template.querySelector("img").alt = city.name;
+            container.appendChild(template);
+          });
+        }
+
+        // Add place photos if we have space
+        if (places && places.length > 0 && (!cities || cities.length < 4)) {
+          const placesToShow = 4 - (cities ? cities.length : 0);
+          places.slice(0, placesToShow).forEach((place) => {
+            const template = document
+              .getElementById("photoTemplate")
+              .content.cloneNode(true);
+            template.querySelector("img").src =
+              place.image_url ||
+              "https://images.unsplash.com/photo-1552465011-b4e30bf7349d?ixlib=rb-4.0.3";
+            template.querySelector("img").alt = place.name;
+            container.appendChild(template);
+          });
+        }
+      }
+
+      function displayCostBreakdown(itinerary) {
+        const container = document.getElementById("costBreakdown");
+        container.innerHTML = "";
+
+        // Calculate costs based on itinerary data
+        const categories = [
+          {
+            name: "Accommodation",
+            cost: calculateAccommodationCost(itinerary),
+            icon: "hotel",
+          },
+          {
+            name: "Inter-city Transportation",
+            cost: calculateTransportCost(itinerary),
+            icon: "car",
+          },
+          {
+            name: "Activities & Tours",
+            cost: calculateActivitiesCost(itinerary),
+            icon: "ticket",
+          },
+          {
+            name: "City Guide Services",
+            cost: calculateGuideCost(itinerary),
+            icon: "user-tie",
+          },
+          { name: "Taxes & Fees", cost: "$50", icon: "receipt" },
+        ];
+
+        categories.forEach((category) => {
+          const div = document.createElement("div");
+          div.className =
+            "flex justify-between items-center py-3 border-b border-slate-200";
+          div.innerHTML = `
+            <div class="flex items-center">
+                <i class="fas fa-${category.icon} text-slate-400 mr-4"></i>
+                <span class="text-slate-700">${category.name}</span>
+            </div>
+            <span class="font-bold text-gray-800">${category.cost}</span>
+          `;
+          container.appendChild(div);
+        });
+
+        // Add total
+        const totalDiv = document.createElement("div");
+        totalDiv.className =
+          "flex justify-between items-center py-3 font-bold text-lg border-t border-slate-300 mt-2";
+        totalDiv.innerHTML = `
+          <span>Total Package Cost (per person)</span>
+          <span class="text-green-600">${document.getElementById("packagePrice").textContent}</span>
+        `;
+        container.appendChild(totalDiv);
+      }
+
+      function calculateAccommodationCost(itinerary) {
+        const duration = parseInt(itinerary.duration) || 7;
+        const budget = itinerary.budget;
+
+        const rates = {
+          budget: 50,
+          "mid-range": 80,
+          luxury: 200,
+        };
+
+        const rate = rates[budget] || 80;
+        return formatCurrency(rate * duration);
+      }
+
+      function calculateTransportCost(itinerary) {
+        const cities = itinerary.cities ? itinerary.cities.length : 3;
+        const budget = itinerary.budget;
+
+        const rates = {
+          budget: 100,
+          "mid-range": 250,
+          luxury: 500,
+        };
+
+        const rate = rates[budget] || 250;
+        return formatCurrency(rate * Math.max(1, cities - 1));
+      }
+
+      function calculateActivitiesCost(itinerary) {
+        const duration = parseInt(itinerary.duration) || 7;
+        const budget = itinerary.budget;
+
+        const rates = {
+          budget: 30,
+          "mid-range": 70,
+          luxury: 150,
+        };
+
+        const rate = rates[budget] || 70;
+        return formatCurrency(rate * duration);
+      }
+
+      function calculateGuideCost(itinerary) {
+        const cities = itinerary.cities ? itinerary.cities.length : 3;
+        const budget = itinerary.budget;
+
+        const rates = {
+          budget: 20,
+          "mid-range": 50,
+          luxury: 100,
+        };
+
+        const rate = rates[budget] || 50;
+        return formatCurrency(rate * cities);
+      }
+
+      function displayEmergencyContacts(emergencyInfo) {
+        const container = document.getElementById("emergencyContacts");
+        container.innerHTML = "";
+
+        const contacts = [
+          {
+            title: "Police Emergency",
+            number: emergencyInfo ? emergencyInfo.police || "119" : "119",
+            icon: "shield-alt",
+            desc: "24/7 emergency response",
+          },
+          {
+            title: "Medical Emergency",
+            number: emergencyInfo ? emergencyInfo.ambulance || "110" : "110",
+            icon: "ambulance",
+            desc: "Ambulance service",
+          },
+          {
+            title: "Tourist Police",
+            number: emergencyInfo
+              ? emergencyInfo.tourist_police || "011-2421052"
+              : "011-2421052",
+            icon: "user-shield",
+            desc: "Tourist assistance",
+          },
+        ];
+
+        contacts.forEach((contact) => {
+          const div = document.createElement("div");
+          div.className = "flex items-center p-3 bg-red-50 rounded-lg";
+          div.innerHTML = `
+            <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center text-red-600 mr-4">
+                <i class="fas fa-${contact.icon}"></i>
+            </div>
+            <div class="flex-1">
+                <div class="font-bold text-gray-800">${contact.title}</div>
+                <div class="text-sm text-slate-600">${contact.desc}</div>
+            </div>
+            <div class="text-2xl font-bold text-red-600">${contact.number}</div>
+          `;
+          container.appendChild(div);
+        });
+      }
+
+      function displayQuickFacts(itinerary) {
+        const container = document.getElementById("quickFacts");
+        container.innerHTML = "";
+
+        const facts = [
+          `Best time to visit: December to April`,
+          `Currency: Sri Lankan Rupee (LKR)`,
+          `Language: Sinhala, Tamil, English`,
+          `Visa: Electronic Travel Authorization (ETA) required`,
+          `Plug type: Type D, M, G (230V)`,
+          `Time zone: GMT+5:30`,
+        ];
+
+        if (itinerary.cities && itinerary.cities.length > 0) {
+          facts.unshift(
+            `Cities covered: ${itinerary.cities.map((c) => c.name).join(", ")}`,
+          );
+        }
+
+        if (itinerary.duration) {
+          facts.unshift(`Duration: ${itinerary.duration} days`);
+        }
+
+        facts.forEach((fact) => {
+          const div = document.createElement("div");
+          div.className = "flex items-center";
+          div.innerHTML = `<i class="fas fa-circle text-xs text-teal-500 mr-3"></i> <span class="text-slate-700">${fact}</span>`;
+          container.appendChild(div);
+        });
+      }
+
+      function scrollToCitySection(cityName) {
+        const cityElements = document.querySelectorAll(".day-city");
+        let foundElement = null;
+
+        cityElements.forEach((element) => {
+          if (element.textContent.trim() === cityName.trim()) {
+            foundElement = element;
+          }
+        });
+
+        if (foundElement) {
+          const dayCard = foundElement.closest(".package-card");
+          if (dayCard) {
+            dayCard.scrollIntoView({ behavior: "smooth", block: "center" });
+
+            // Highlight the section temporarily
+            dayCard.classList.add("ring-4", "ring-amber-500", "ring-offset-2");
+            setTimeout(() => {
+              dayCard.classList.remove(
+                "ring-4",
+                "ring-amber-500",
+                "ring-offset-2",
+              );
+            }, 3000);
+          }
+        } else {
+          // If not found, scroll to first day
+          const firstDayCard = document.querySelector(".package-card");
+          if (firstDayCard) {
+            firstDayCard.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+      }
+    </script>
+  </body>
+</html>

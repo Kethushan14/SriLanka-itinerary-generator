@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ceylon Journey Weaver - AI Travel Itinerary Generator</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        font-family: "Inter", sans-serif;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: "Playfair Display", serif;
+      }
+      .hero-bg {
+        background: linear-gradient(135deg, #0f766e 0%, #0e7490 100%);
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-800 antialiased">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm">
+      <div class="container mx-auto px-4">
+        <div class="flex justify-between items-center py-4">
+          <div class="flex items-center space-x-3">
+            <div
+              class="w-10 h-10 bg-gradient-to-br from-teal-600 to-emerald-500 rounded-lg flex items-center justify-center"
+            >
+              <i class="fas fa-compass text-white"></i>
+            </div>
+            <div>
+              <h1 class="text-xl font-bold text-gray-800">
+                Ceylon Journey Weaver
+              </h1>
+              <p class="text-xs text-gray-600">
+                AI-Powered Itinerary Generator
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-4">
+            <a
+              href="#features"
+              class="text-gray-600 hover:text-teal-600 hidden md:inline"
+              >Features</a
+            >
+            <a
+              href="#templates"
+              class="text-gray-600 hover:text-teal-600 hidden md:inline"
+              >Templates</a
+            >
+            <button
+              onclick="scrollToForm()"
+              class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors"
+            >
+              <i class="fas fa-paper-plane mr-2"></i>Start Planning
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg text-white">
+      <style>
+        .hero-bg {
+          background-image:
+            linear-gradient(rgba(15, 118, 110, 0.7), rgba(15, 118, 110, 0.6)),
+            url("https://images.unsplash.com/photo-1566296314736-6eaac1ca0cb9?q=80&w=2128&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D");
+          background-size: cover;
+          background-position: center;
+          background-repeat: no-repeat;
+        }
+      </style>
+
+      <div class="container mx-auto px-4 py-20">
+        <div class="max-w-4xl mx-auto text-center">
+          <div class="mb-8">
+            <span
+              class="inline-block bg-white bg-opacity-20 px-4 py-2 rounded-full text-sm font-medium mb-4"
+            >
+              <i class="fas fa-sparkles mr-2"></i>AI-Powered Travel Planning
+            </span>
+            <h1 class="text-5xl font-bold mb-6">
+              Plan Your Perfect Sri Lanka Adventure
+            </h1>
+            <p class="text-xl opacity-90 mb-8">
+              Upload your travel email and get 3 beautifully designed itinerary
+              templates with real places and images
+            </p>
+          </div>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+            <div class="bg-white bg-opacity-10 backdrop-blur-sm rounded-xl p-6">
+              <div class="text-3xl font-bold mb-2">3</div>
+              <div class="text-sm opacity-90">Template Designs</div>
+            </div>
+            <div class="bg-white bg-opacity-10 backdrop-blur-sm rounded-xl p-6">
+              <div class="text-3xl font-bold mb-2">20+</div>
+              <div class="text-sm opacity-90">Real Places</div>
+            </div>
+            <div class="bg-white bg-opacity-10 backdrop-blur-sm rounded-xl p-6">
+              <div class="text-3xl font-bold mb-2">AI</div>
+              <div class="text-sm opacity-90">Smart Analysis</div>
+            </div>
+            <div class="bg-white bg-opacity-10 backdrop-blur-sm rounded-xl p-6">
+              <div class="text-3xl font-bold mb-2">100%</div>
+              <div class="text-sm opacity-90">Free</div>
+            </div>
+          </div>
+
+          <!-- CTA Button -->
+          <button
+            onclick="scrollToForm()"
+            class="bg-white text-teal-600 font-bold py-4 px-8 rounded-xl hover:bg-gray-100 transition-all text-lg shadow-lg animate-pulse"
+          >
+            <i class="fas fa-magic mr-3"></i>Create Your Itinerary Now
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Generator Section -->
+    <section id="formSection" class="container mx-auto px-4 py-12 -mt-8">
+      <div class="max-w-4xl mx-auto">
+        <!-- Form Card -->
+        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden card-hover">
+          <div class="p-8">
+            <h2 class="font-serif text-3xl font-bold text-gray-800 mb-2">
+              Create Your Itinerary
+            </h2>
+            <p class="text-gray-600 mb-8">
+              Simply paste your travel email or upload a file. Our AI will
+              extract all details and create beautiful itineraries.
+            </p>
+
+            <!-- Input Method Tabs -->
+            <div class="flex gap-4 mb-8 border-b border-slate-200">
+              <button
+                id="emailTabBtn"
+                class="tab-btn active px-6 py-3 text-teal-600 border-b-2 border-teal-600 font-medium"
+                onclick="switchTab('email')"
+              >
+                <i class="fas fa-envelope mr-2"></i>Email Content
+              </button>
+              <button
+                id="manualTabBtn"
+                class="tab-btn px-6 py-3 text-slate-500 hover:text-slate-700 font-medium"
+                onclick="switchTab('manual')"
+              >
+                <i class="fas fa-edit mr-2"></i>Manual Input
+              </button>
+            </div>
+
+            <!-- Email Input -->
+            <div id="emailTab" class="tab-content">
+              <div class="relative">
+                <textarea
+                  id="emailContent"
+                  rows="12"
+                  class="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 text-slate-700 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all resize-none"
+                  placeholder="Paste your travel email here...
+
+Example:
+Subject: Sri Lanka Trip - December 2024
+Hi, we're planning a 7-day trip to Sri Lanka for 2 people. 
+Interested in beaches, wildlife, and cultural sites. 
+Budget: Mid-range. 
+Dates: Dec 20-27, 2024."
+                ></textarea>
+                <div
+                  class="absolute bottom-4 right-4 flex items-center gap-2 text-sm text-slate-400"
+                >
+                  <span id="charCount">0 characters</span>
+                  <button
+                    onclick="clearContent()"
+                    class="p-2 hover:bg-slate-200 rounded-full transition-colors"
+                  >
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- File Upload -->
+              <div class="mt-6">
+                <div
+                  class="border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center hover:border-teal-500 hover:bg-teal-50 transition-all cursor-pointer"
+                  onclick="document.getElementById('emailFile').click()"
+                >
+                  <input
+                    type="file"
+                    id="emailFile"
+                    class="hidden"
+                    accept=".txt,.eml,.html,.pdf"
+                  />
+                  <div
+                    class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4"
+                  >
+                    <i
+                      class="fas fa-cloud-upload-alt text-3xl text-slate-400"
+                    ></i>
+                  </div>
+                  <p class="text-slate-700 font-medium mb-1">
+                    Drop your email file here
+                  </p>
+                  <p class="text-slate-400 text-sm">
+                    or click to browse (PDF, TXT, EML)
+                  </p>
+                </div>
+                <div
+                  id="fileInfo"
+                  class="hidden mt-4 p-4 bg-teal-50 border border-teal-200 rounded-xl"
+                >
+                  <div class="flex justify-between items-center">
+                    <div>
+                      <p id="fileName" class="font-medium text-teal-800"></p>
+                      <p id="fileSize" class="text-sm text-teal-600"></p>
+                    </div>
+                    <button
+                      onclick="removeFile()"
+                      class="text-red-500 hover:text-red-700"
+                    >
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Manual Input (Hidden by default) -->
+            <div id="manualTab" class="tab-content hidden">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-2"
+                    >Duration</label
+                  >
+                  <select
+                    id="manualDuration"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                  >
+                    <option>3-5 Days</option>
+                    <option selected>7 Days</option>
+                    <option>10-14 Days</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-2"
+                    >Travelers</label
+                  >
+                  <select
+                    id="manualTravelers"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                  >
+                    <option>Solo</option>
+                    <option selected>2 People</option>
+                    <option>Family</option>
+                    <option>Group</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-2"
+                    >Budget</label
+                  >
+                  <select
+                    id="manualBudget"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                  >
+                    <option>Budget</option>
+                    <option selected>Mid-range</option>
+                    <option>Luxury</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-2"
+                    >Interests</label
+                  >
+                  <input
+                    type="text"
+                    id="manualInterests"
+                    placeholder="Beaches, Wildlife, Culture..."
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div
+              class="flex flex-col sm:flex-row gap-4 mt-8 pt-8 border-t border-slate-100"
+            >
+              <button
+                id="useSampleBtn"
+                class="flex-1 px-6 py-4 border-2 border-slate-200 text-slate-600 font-semibold rounded-xl hover:border-teal-500 hover:text-teal-600 transition-all flex items-center justify-center gap-2"
+              >
+                <i class="fas fa-file-text"></i>
+                Use Sample Email
+              </button>
+              <button
+                id="generateBtn"
+                class="flex-1 px-6 py-4 bg-gradient-to-r from-teal-600 to-emerald-500 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-teal-500/30 transition-all flex items-center justify-center gap-2"
+              >
+                <i class="fas fa-wand-magic-sparkles"></i>
+                Generate 3 Templates
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Template Preview -->
+    <section id="templates" class="py-20 bg-slate-50">
+      <div class="container mx-auto px-4">
+        <div class="text-center mb-12">
+          <h2 class="font-serif text-4xl font-bold text-gray-800 mb-4">
+            View Your Itinerary In 3 Styles
+          </h2>
+          <p class="text-gray-600">
+            Each template offers a unique way to experience your journey
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          <!-- Template 1 -->
+          <div
+            class="group bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2"
+          >
+            <div class="h-64 relative overflow-hidden">
+              <!-- Template 1 Image -->
+              <img
+                src="https://images.unsplash.com/photo-1623595289196-007a22dd8560?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                alt="Sri Lanka Beach"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <!-- Dark overlay for better text contrast -->
+              <div
+                class="absolute inset-0 bg-gradient-to-t from-gray-900/50 via-transparent to-transparent"
+              ></div>
+              <div
+                class="absolute inset-0 bg-gradient-to-r from-blue-900/20 via-transparent to-purple-900/20"
+              ></div>
+
+              <div
+                class="absolute top-4 right-4 bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-white text-sm font-medium border border-white/30"
+              >
+                Interactive
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <div class="text-center">
+                  <i class="fas fa-map text-white text-5xl opacity-90 mb-2"></i>
+                  <p class="text-white font-semibold text-lg">
+                    Interactive Map
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="p-8">
+              <h3 class="font-serif text-2xl font-bold text-slate-900 mb-2">
+                Explorer's Map
+              </h3>
+              <p class="text-slate-600 mb-6">
+                Interactive maps with day-by-day timelines, photo galleries, and
+                real-time budget tracking.
+              </p>
+              <ul class="space-y-3 mb-6">
+                <li class="flex items-center text-sm text-slate-600">
+                  <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                  Live interactive maps
+                </li>
+                <li class="flex items-center text-sm text-slate-600">
+                  <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                  Visual timeline
+                </li>
+                <li class="flex items-center text-sm text-slate-600">
+                  <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                  Budget charts
+                </li>
+              </ul>
+              <div
+                class="flex items-center text-teal-600 font-semibold group-hover:translate-x-2 transition-transform"
+              >
+                <span>Template 1</span>
+                <i class="fas fa-arrow-right ml-2"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Template 2 -->
+          <div
+            class="group bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2"
+          >
+            <div class="h-64 relative overflow-hidden">
+              <!-- Template 2 Image -->
+              <img
+                src="https://plus.unsplash.com/premium_photo-1730145749791-28fc538d7203?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                alt="Sri Lanka Culture"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <!-- Dark overlay for better text contrast -->
+              <div
+                class="absolute inset-0 bg-gradient-to-t from-gray-900/50 via-transparent to-transparent"
+              ></div>
+              <div
+                class="absolute inset-0 bg-gradient-to-r from-amber-900/20 via-transparent to-orange-900/20"
+              ></div>
+
+              <div
+                class="absolute top-4 right-4 bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-white text-sm font-medium border border-white/30"
+              >
+                Editorial
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <div class="text-center">
+                  <i
+                    class="fas fa-book-open text-white text-5xl opacity-90 mb-2"
+                  ></i>
+                  <p class="text-white font-semibold text-lg">Travel Journal</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-8">
+              <h3 class="font-serif text-2xl font-bold text-slate-900 mb-2">
+                Travel Journal
+              </h3>
+              <p class="text-slate-600 mb-6">
+                Magazine-style layout with rich typography, sidebar navigation,
+                and immersive storytelling.
+              </p>
+              <ul class="space-y-3 mb-6">
+                <li class="flex items-center text-sm text-slate-600">
+                  <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                  Magazine layout
+                </li>
+                <li class="flex items-center text-sm text-slate-600">
+                  <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                  Rich typography
+                </li>
+                <li class="flex items-center text-sm text-slate-600">
+                  <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                  Photo stories
+                </li>
+              </ul>
+              <div
+                class="flex items-center text-teal-600 font-semibold group-hover:translate-x-2 transition-transform"
+              >
+                <span>Template 2</span>
+                <i class="fas fa-arrow-right ml-2"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Template 3 -->
+          <div
+            class="group bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2"
+          >
+            <div class="h-64 relative overflow-hidden">
+              <!-- Template 3 Image -->
+              <img
+                src="https://images.unsplash.com/photo-1544750040-4ea9b8a27d38?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                alt="Sri Lanka Adventure"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <!-- Dark overlay for better text contrast -->
+              <div
+                class="absolute inset-0 bg-gradient-to-t from-gray-900/50 via-transparent to-transparent"
+              ></div>
+              <div
+                class="absolute inset-0 bg-gradient-to-r from-emerald-900/20 via-transparent to-teal-900/20"
+              ></div>
+
+              <div
+                class="absolute top-4 right-4 bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-white text-sm font-medium border border-white/30"
+              >
+                Professional
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <div class="text-center">
+                  <i
+                    class="fas fa-suitcase text-white text-5xl opacity-90 mb-2"
+                  ></i>
+                  <p class="text-white font-semibold text-lg">
+                    Premium Package
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="p-8">
+              <h3 class="font-serif text-2xl font-bold text-slate-900 mb-2">
+                Premium Package
+              </h3>
+              <p class="text-slate-600 mb-6">
+                Professional agency-style with pricing tables, inclusion lists,
+                and booking-ready format.
+              </p>
+              <ul class="space-y-3 mb-6">
+                <li class="flex items-center text-sm text-slate-600">
+                  <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                  Pricing breakdown
+                </li>
+                <li class="flex items-center text-sm text-slate-600">
+                  <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                  Inclusion lists
+                </li>
+                <li class="flex items-center text-sm text-slate-600">
+                  <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                  Book-ready format
+                </li>
+              </ul>
+              <div
+                class="flex items-center text-teal-600 font-semibold group-hover:translate-x-2 transition-transform"
+              >
+                <span>Template 3</span>
+                <i class="fas fa-arrow-right ml-2"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+      <div class="container mx-auto px-4 text-center">
+        <div
+          class="w-20 h-20 bg-gradient-to-br from-teal-500 to-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6"
+        >
+          <i class="fas fa-compass text-white text-3xl"></i>
+        </div>
+        <h3 class="text-2xl font-bold mb-4">Ready to Explore Sri Lanka?</h3>
+        <p class="text-gray-300 mb-8 max-w-2xl mx-auto">
+          Generate your personalized itinerary with real places, beautiful
+          images, and three unique template designs.
+        </p>
+        <button
+          onclick="scrollToForm()"
+          class="bg-gradient-to-r from-teal-500 to-emerald-600 text-white font-bold py-3 px-8 rounded-lg hover:opacity-90 transition-all"
+        >
+          <i class="fas fa-plane-departure mr-2"></i>Start Planning Now
+        </button>
+        <div class="mt-12 pt-8 border-t border-gray-700">
+          <p class="text-gray-400">
+            © 2024 Ceylon Journey Weaver. All rights reserved.
+          </p>
+          <p class="text-gray-500 text-sm mt-2">
+            AI-Powered • Real Places • Beautiful Templates
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Loading Modal -->
+    <div
+      id="loadingModal"
+      class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50"
+    >
+      <div class="bg-white rounded-2xl p-10 max-w-md mx-4 text-center">
+        <div
+          class="animate-spin rounded-full h-20 w-20 border-4 border-teal-500 border-t-transparent mx-auto mb-6"
+        ></div>
+        <h3 class="font-serif text-2xl font-bold text-gray-800 mb-3">
+          Creating Your Itineraries
+        </h3>
+        <p class="text-gray-600 mb-4">
+          Generating 3 unique template designs with real places and images...
+        </p>
+        <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+          <div
+            id="progressBar"
+            class="h-full bg-gradient-to-r from-teal-500 to-emerald-600 rounded-full transition-all duration-500"
+            style="width: 0%"
+          ></div>
+        </div>
+        <p class="text-sm text-gray-500 mt-4" id="loadingStatus">
+          Analyzing your email...
+        </p>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("Home page loaded successfully");
+
+        // Character counter
+        const emailContent = document.getElementById("emailContent");
+        const charCount = document.getElementById("charCount");
+
+        function updateCharCount() {
+          const count = emailContent.value.length;
+          charCount.textContent = `${count} characters`;
+        }
+
+        emailContent.addEventListener("input", updateCharCount);
+
+        function clearContent() {
+          emailContent.value = "";
+          updateCharCount();
+          emailContent.focus();
+        }
+
+        // File upload handling
+        const emailFile = document.getElementById("emailFile");
+        const fileInfo = document.getElementById("fileInfo");
+        const fileName = document.getElementById("fileName");
+        const fileSize = document.getElementById("fileSize");
+
+        emailFile.addEventListener("change", function () {
+          if (this.files.length > 0) {
+            const file = this.files[0];
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.classList.remove("hidden");
+
+            // Read file content
+            const reader = new FileReader();
+            reader.onload = function (e) {
+              emailContent.value = e.target.result;
+              updateCharCount();
+            };
+            reader.readAsText(file);
+          }
+        });
+
+        function removeFile() {
+          emailFile.value = "";
+          fileInfo.classList.add("hidden");
+          emailContent.value = "";
+          updateCharCount();
+        }
+
+        function formatFileSize(bytes) {
+          if (bytes === 0) return "0 Bytes";
+          const k = 1024;
+          const sizes = ["Bytes", "KB", "MB", "GB"];
+          const i = Math.floor(Math.log(bytes) / Math.log(k));
+          return (
+            parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i]
+          );
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+          const emailTabBtn = document.getElementById("emailTabBtn");
+          const manualTabBtn = document.getElementById("manualTabBtn");
+          const emailTab = document.getElementById("emailTab");
+          const manualTab = document.getElementById("manualTab");
+
+          if (tabName === "email") {
+            emailTabBtn.classList.add(
+              "active",
+              "text-teal-600",
+              "border-teal-600",
+            );
+            emailTabBtn.classList.remove("text-slate-500");
+            manualTabBtn.classList.remove(
+              "active",
+              "text-teal-600",
+              "border-teal-600",
+            );
+            manualTabBtn.classList.add("text-slate-500");
+            emailTab.classList.remove("hidden");
+            manualTab.classList.add("hidden");
+          } else {
+            manualTabBtn.classList.add(
+              "active",
+              "text-teal-600",
+              "border-teal-600",
+            );
+            manualTabBtn.classList.remove("text-slate-500");
+            emailTabBtn.classList.remove(
+              "active",
+              "text-teal-600",
+              "border-teal-600",
+            );
+            emailTabBtn.classList.add("text-slate-500");
+            manualTab.classList.remove("hidden");
+            emailTab.classList.add("hidden");
+          }
+        }
+
+        // Sample email button
+        document
+          .getElementById("useSampleBtn")
+          .addEventListener("click", function () {
+            const sampleEmail = `Subject: Planning Our Dream Sri Lanka Trip - Family Vacation
+
+Dear Travel Team,
+
+We're super excited to plan our family vacation to beautiful Sri Lanka! Here are all our details:
+
+Travel Dates: We're planning for December 20-27, 2024 (that's 7 nights, 8 days total)
+Travelers: There will be 4 of us - 2 adults and 2 children (ages 10 and 13)
+Budget: We're looking at mid-range options - comfortable but not luxury. Around $150-200 per night for hotels would be perfect.
+
+What We're Interested In:
+1. Historical Sites - We love ancient history and ruins
+2. Wildlife Experiences - The kids really want to see elephants!
+3. Beautiful Beaches - Some relaxing beach time would be wonderful
+4. Cultural Experiences - We want to experience local culture and food
+5. Scenic Train Rides - We've heard the train rides are amazing
+
+Specific Places We'd Love to Visit:
+- Sigiriya Rock Fortress (this is a must!)
+- Temple of the Sacred Tooth Relic in Kandy
+- Yala National Park for a safari
+- Galle Fort and the Dutch colonial area
+- Mirissa Beach for whale watching
+- Tea plantations in Nuwara Eliya
+- Maybe Ella for some hiking
+
+Special Requirements:
+- One of us is vegetarian
+- We need family-friendly hotels with swimming pools
+- Would prefer connecting rooms or family suites
+- Need places with good accessibility (one family member has mild mobility issues)
+- We'd love guided tours for historical sites
+
+Travel Style:
+We prefer a medium pace - not too rushed but we want to see a lot. We're okay with 3-4 hour drives between places.
+
+Could you please create a balanced itinerary that includes:
+- 2 days for cultural/historical sites
+- 2 days for wildlife/nature
+- 2 days for beach relaxation
+- 1 travel day between locations
+
+We're open to suggestions for the best route and any additional places we should consider!
+
+Looking forward to your amazing itinerary!
+
+Warm regards,
+The Johnson Family
+johnson.family@email.com`;
+
+            emailContent.value = sampleEmail;
+            updateCharCount();
+            emailContent.focus();
+          });
+
+        // Generate button
+        document
+          .getElementById("generateBtn")
+          .addEventListener("click", async function () {
+            let email = emailContent.value.trim();
+
+            // If manual tab is active, create email content
+            if (
+              !document.getElementById("manualTab").classList.contains("hidden")
+            ) {
+              const duration = document.getElementById("manualDuration").value;
+              const travelers =
+                document.getElementById("manualTravelers").value;
+              const budget = document.getElementById("manualBudget").value;
+              const interests =
+                document.getElementById("manualInterests").value;
+
+              email = `Manual Input:
+Duration: ${duration}
+Travelers: ${travelers}
+Budget: ${budget}
+Interests: ${interests}`;
+            }
+
+            if (!email) {
+              alert("Please paste your travel email or use the sample email.");
+              return;
+            }
+
+            if (email.length < 50) {
+              alert("Please provide more details (at least 50 characters).");
+              return;
+            }
+
+            // Show loading modal
+            const loadingModal = document.getElementById("loadingModal");
+            const progressBar = document.getElementById("progressBar");
+            const loadingStatus = document.getElementById("loadingStatus");
+
+            loadingModal.classList.remove("hidden");
+
+            // Simulate progress
+            const statuses = [
+              "Analyzing your email...",
+              "Extracting travel details...",
+              "Finding real Sri Lanka places...",
+              "Fetching location images...",
+              "Creating template designs...",
+              "Finalizing itineraries...",
+            ];
+
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+              progress += 100 / statuses.length;
+              progressBar.style.width = `${progress}%`;
+
+              const statusIndex = Math.floor(
+                progress / (100 / statuses.length),
+              );
+              if (statusIndex < statuses.length) {
+                loadingStatus.textContent = statuses[statusIndex];
+              }
+
+              if (progress >= 100) {
+                clearInterval(progressInterval);
+              }
+            }, 800);
+
+            try {
+              console.log("Sending email to API...");
+
+              const formData = new FormData();
+              formData.append("email_text", email);
+
+              if (emailFile.files.length > 0) {
+                formData.append("email_file", emailFile.files[0]);
+              }
+
+              const response = await fetch("/api/process-email", {
+                method: "POST",
+                body: formData,
+              });
+
+              clearInterval(progressInterval);
+
+              if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+              }
+
+              const data = await response.json();
+              console.log("API Response:", data);
+
+              if (data.success) {
+                // Redirect to first template
+                window.location.href = `/template/1?session_id=${data.session_id}`;
+              } else {
+                loadingModal.classList.add("hidden");
+                alert(
+                  "Error: " + (data.error || "Failed to generate itinerary"),
+                );
+              }
+            } catch (error) {
+              clearInterval(progressInterval);
+              loadingModal.classList.add("hidden");
+              console.error("Error:", error);
+              alert(
+                "Failed to generate itinerary. Please check console for details.",
+              );
+            }
+          });
+
+        // Initialize character count
+        updateCharCount();
+      });
+
+      function scrollToForm() {
+        document.getElementById("formSection").scrollIntoView({
+          behavior: "smooth",
+        });
+      }
+
+      window.scrollToForm = scrollToForm;
+      window.switchTab = switchTab;
+      window.clearContent = clearContent;
+    </script>
+  </body>
+</html>

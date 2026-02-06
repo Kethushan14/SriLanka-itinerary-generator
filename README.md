@@ -1,0 +1,16 @@
+# Create .env file
+
+@'
+GROQ_API_KEY=
+PEXELS_API_KEY=
+UNSPLASH_ACCESS_KEY=
+FLASK_SECRET_KEY=
+
+# App Configuration
+
+DEBUG=True
+PORT=5000
+
+# GROQ Settings
+
+GROQ_MODEL=
